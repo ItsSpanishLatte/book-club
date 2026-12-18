@@ -13,6 +13,7 @@
 :root[data-theme=yellow]{--bg:#1d1a12;--glow:#3b331d;--panel:#282419;--line:#423b29;--ink:#f7f2e4;--muted:#b8ae92;--gold:#f3d786;--now:#a9d6f0;--shelf:#4a3f26}
 :root[data-theme=blue]{--bg:#121b24;--glow:#20364a;--panel:#1a2733;--line:#2d4254;--ink:#eaf3fa;--muted:#92adc2;--gold:#9ecdf2;--now:#f2b8cf;--shelf:#2a3f52}
 :root[data-theme=dark]{--bg:#101c2a;--glow:#1d3550;--panel:#182a3d;--line:#2b4157;--ink:#eef1f4;--muted:#93a3b5;--gold:#e8b04b;--now:#5bc0eb;--shelf:#6b4423}
+:root[data-theme=green]{--bg:#dbe6dc;--glow:#eef4ee;--panel:#e7efe7;--line:#b8cbb9;--ink:#263529;--muted:#556b58;--gold:#8eb596;--now:#89b4c9;--shelf:#8da38f;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(900px 400px at 50% -100px,var(--glow),#0000),var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -163,8 +164,8 @@ const top = (list, key) => {
 const st = { mode: (() => { try { return localStorage.getItem("bc_mode") === "cover" ? "cover" : "spine"; } catch { return "spine"; } })(), imgOpen: null, imgMsg: "", anim: null, plan: today.slice(0, 7), pstart: null, sel: null, fin: null, del: null, view: "lib", size: "ALL", rsize: "XS", month: today.slice(0, 7), year: today.slice(0, 4), pick: null };
 let books = [], db, col;
 const TABS = [["lib", "Kitaplık"], ["rnd", "Rastgele seç"], ["plan", "Aylık plan"], ["mon", "Aylık özet"], ["yr", "Yıl sonu özeti"]];
-const THEMES = [["pink", "Pastel pembe", "#f2a7bf"], ["purple", "Pastel mor", "#c4a3f0"], ["yellow", "Pastel sarı", "#f0cf78"], ["blue", "Pastel mavi", "#95c5ec"], ["dark", "Koyu", "#182a3d"]];
-const applyTheme = t => {
+const THEMES = [["pink", "Pastel pembe", "#f2adc5"], ["purple", "Pastel mor", "#c9a8f5"], ["yellow", "Pastel sarı", "#f3d786"], ["blue", "Pastel mavi", "#9ecdf2"], ["green", "Adaçayı yeşili", "#8eb596"], ["dark", "Klasik koyu", "#182a3d"]];
+  const applyTheme = t => {
   document.documentElement.dataset.theme = t;
   try { localStorage.setItem("bc_theme", t); } catch {}
   $("themes").innerHTML = THEMES.map(([k, l, c]) => `<button class="sw" data-a="theme" data-v="${k}" title="${l}" aria-label="${l}" aria-pressed="${t === k}" style="--sc:${c}"></button>`).join("");
