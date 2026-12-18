@@ -8,9 +8,17 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#101c2a;--panel:#182a3d;--line:#2b4157;--ink:#eef1f4;--muted:#93a3b5;--gold:#e8b04b;color-scheme:dark}
+:root{--bg:#fdf2f5;--glow:#f8d7e3;--panel:#fff9fb;--line:#ecd1dc;--ink:#3b2732;--muted:#8a6d7b;--gold:#f2a7bf;color-scheme:light}
+:root[data-theme=purple]{--bg:#f5f1fc;--glow:#e4d6fa;--panel:#fcfaff;--line:#ddd0f0;--ink:#2f2640;--muted:#776b8f;--gold:#c4a3f0}
+:root[data-theme=yellow]{--bg:#fdf9ec;--glow:#faecc4;--panel:#fffdf6;--line:#ebe0bd;--ink:#3a321f;--muted:#85795b;--gold:#f0cf78}
+:root[data-theme=blue]{--bg:#eff6fc;--glow:#d4e6f7;--panel:#f8fbff;--line:#cbdeee;--ink:#203242;--muted:#637d94;--gold:#95c5ec}
+:root[data-theme=dark]{--bg:#101c2a;--glow:#1d3550;--panel:#182a3d;--line:#2b4157;--ink:#eef1f4;--muted:#93a3b5;--gold:#e8b04b;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(900px 400px at 50% -100px,#1d3550,#0000),var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif}
+body{margin:0;background:radial-gradient(900px 400px at 50% -100px,var(--glow),#0000),var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.themes{display:flex;gap:8px;align-items:center}
+.sw{width:26px;height:26px;padding:0;border-radius:99px;border:2px solid var(--line);background:var(--sc)}
+.sw[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
 main{max-width:1120px;margin:0 auto;padding:36px 18px 90px}
 h1,h2,h3,.big{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0}
 h1{font-size:2.7rem;line-height:1.05}h2{font-size:1.35rem;margin:30px 0 2px}h3{font-size:1.2rem}
@@ -47,7 +55,7 @@ nav button[aria-current=true]{color:var(--ink);border-color:var(--gold)}
 .cols i{width:100%;height:var(--h);min-height:3px;background:var(--line);border-radius:4px 4px 0 0}
 .cols button[aria-pressed=true] i,.w .cols i{background:var(--gold)}
 .wrap{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:16px}
-.w{border-radius:18px;padding:22px;background:hsl(var(--h) 40% 20%);overflow:hidden}
+.w{border-radius:18px;padding:22px;background:hsl(var(--h) 40% 20%);color:#eef1f4;overflow:hidden}
 .w.full{grid-column:1/-1}
 .w h3{opacity:.85;font-size:1rem;margin-bottom:8px}
 .w .big{font-size:clamp(2.4rem,8vw,4rem);line-height:1.05}
@@ -72,7 +80,7 @@ nav button[aria-current=true]{color:var(--ink);border-color:var(--gold)}
 .slot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.slot strong{width:90px}.slot input[type=url]{flex:1;min-width:150px}
 .split{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;align-items:start}
 .plan{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:30px}
-.plan .tiles{margin:10px 0 0;grid-template-columns:1fr 1fr}.plan .tile{background:#0003}
+.plan .tiles{margin:10px 0 0;grid-template-columns:1fr 1fr}.plan .tile{background:#0000000f}
 .pi{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .pi button{padding:2px 8px;border-radius:6px}
 .gantt{margin:16px 0}.gr{position:relative;height:30px;background:var(--panel);border-radius:6px;margin:5px 0}
@@ -106,7 +114,7 @@ nav .seg button[aria-pressed=true]{background:var(--gold);color:#1a1405;border-c
 </head>
 <body>
 <main>
-  <h1>Kitap Kulübü</h1>
+<div class="head"><h1>Kitap Kulübü</h1><div class="themes" id="themes" ...></div></div>
   <p class="muted" id="hero" style="margin:8px 0 0"></p>
   <div id="setup"></div>
   <nav id="nav"></nav>
@@ -155,10 +163,17 @@ const top = (list, key) => {
 const st = { mode: (() => { try { return localStorage.getItem("bc_mode") === "cover" ? "cover" : "spine"; } catch { return "spine"; } })(), imgOpen: null, imgMsg: "", anim: null, plan: today.slice(0, 7), pstart: null, sel: null, fin: null, del: null, view: "lib", size: "ALL", rsize: "XS", month: today.slice(0, 7), year: today.slice(0, 4), pick: null };
 let books = [], db, col;
 const TABS = [["lib", "Kitaplık"], ["rnd", "Rastgele seç"], ["plan", "Aylık plan"], ["mon", "Aylık özet"], ["yr", "Yıl sonu özeti"]];
+const THEMES = [["pink", "Pastel pembe", "#f2a7bf"], ["purple", "Pastel mor", "#c4a3f0"], ["yellow", "Pastel sarı", "#f0cf78"], ["blue", "Pastel mavi", "#95c5ec"], ["dark", "Koyu", "#182a3d"]];
+const applyTheme = t => {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("bc_theme", t); } catch {}
+  $("themes").innerHTML = THEMES.map(([k, l, c]) => `<button class="sw" data-a="theme" data-v="${k}" title="${l}" aria-label="${l}" aria-pressed="${t === k}" style="--sc:${c}"></button>`).join("");
+};
+applyTheme((() => { try { return localStorage.getItem("bc_theme") || "pink"; } catch { return "pink"; } })());
 $("who").innerHTML = MEMBERS.map(m => `<option>${esc(m)}</option>`).join("");
 try { const w = localStorage.getItem("who"); if (MEMBERS.includes(w)) $("who").value = w; } catch {}
 $("who").onchange = () => { try { localStorage.setItem("who", $("who").value); } catch {} };
-
+  
 const meta = b => `<span class="tag">${sizeOf(b.pages)}</span><small>${esc(b.author)} · ${b.pages || "?"} sayfa · ${esc(gOf(b).join(", "))} · ekleyen: ${esc(b.addedBy)}</small>`;
 const gOf = b => b.genres && b.genres.length ? b.genres : (b.genre ? [b.genre] : []);
 const countsG = l => { const o = {}; l.forEach(b => gOf(b).forEach(x => o[x] = (o[x] || 0) + 1)); return Object.entries(o).sort((p, q) => q[1] - p[1]); };
@@ -370,7 +385,8 @@ document.addEventListener("click", async e => {
   else if (a === "imgclr") { const [id, k] = v.split("|"), bk = books.find(x => x.id === id), img = { ...(bk.img || {}) }; delete img[k]; await api.update(id, { img }); render(); return; }
   else if (a === "sel") { st.anim = null; st.sel = st.sel === v ? null : v; st.fin = st.del = null; }
   else if (a === "selx") { st.anim = null; st.sel = null; st.fin = st.del = null; }
-  else if (a === "mode") { st.mode = v; try { localStorage.setItem("bc_mode", v); } catch {} }
+  else if (a === "mode") { st.mode = v; try { localStorage.setItem("bc_mode", v); } catch {} } 
+  else if (a === "theme") { applyTheme(v); return; }
   else if (a === "pm") st.month = v;
   else if (a === "plm") st.plan = v;
   else if (a === "padd") { await api.update(v, { plan: st.plan, planAt: Date.now() }); return; }
