@@ -126,7 +126,7 @@ nav .seg button[aria-pressed=true]{background:var(--gold);color:#1a1405;border-c
 <script type="module">
 
 /* ====== AYARLAR ====== */
-const MEMBERS = ["Üye 1", "Üye 2"]; // iki kurucunun isimleri
+const MEMBERS = ["Üye 1", "Üye 2"];
 const SIZES = [["XS", 100], ["S", 200], ["M", 400], ["L", 600], ["XL", 1000], ["XXL", Infinity]];
 const SPINE_W = { XS: 24, S: 27, M: 30, L: 34, XL: 38, XXL: 44 };
 const DEPTH   = { XS: 26, S: 31, M: 36, L: 42, XL: 48, XXL: 56 };
@@ -228,9 +228,8 @@ const shelves = (list, num) => {
 const detail = b => {
   const a = avg(b), inPlan = b.plan === st.plan && b.status === "tbr";
   const plan = b.status === "tbr" ? (inPlan ? `<button data-a="prem" data-v="${b.id}">Plandan çıkar</button>` : `<button data-a="padd" data-v="${b.id}">${st.plan === today.slice(0, 7) ? "Bu ayın" : monthName(st.plan)} planına ekle</button>`) : "";
-  const back = b.status === "read" ? `<button data-a="unread" data-v="${b.id}">Okunacaklara geri al</button>` : `${readBtn(b)}${b.status === "reading" ? `<button data-a="unread" data-v="${b.id}">Okunacaklara geri al</button>` : ""}`;
-  return `<div class="detail"><div class="v3">${book3d(b)}</div><div class="dinfo"><h3>${esc(b.title)}</h3><p style="margin:4px 0 0">${meta(b)}${b.start && b.status !== "read" ? `<br><small>Okuma planı: ${fmt(b.start)} - ${fmt(b.end)}</small>` : ""}${b.finishedAt ? `<br><small>Bitiş: ${esc(b.finishedAt)}</small>` : ""}${a !== null ? `<br><small>★ ${+a.toFixed(2)} (${Object.entries(b.ratings).map(([k, v]) => esc(k) + ": " + v).join(", ")})</small>` : ""}</p><div class="acts" style="margin-top:12px">${plan}${back}${delBtn(b)}<button data-a="imgtog" data-v="${b.id}">Görseller</button></div>${st.imgOpen === b.id ? imgPanel(b) : ""}</div></div>`;
-};
+const back = b.status === "read" ? `${readBtn(b)}<button data-a="unread" data-v="${b.id}">Okunacaklara geri al</button>` : `${readBtn(b)}${b.status === "reading" ? `<button data-a="unread" data-v="${b.id}">Okunacaklara geri al</button>` : ""}`;
+  return `<div class="detail"><div class="v3">${book3d(b)}</div><div class="dinfo"><h3>${esc(b.title)}</h3><p style="margin:4px 0 0">${meta(b)}${b.start && b.status !== "read" ? `<br><small>Okuma planı: ${fmt(b.start)} - ${fmt(b.end)}</small>` : ""}${b.startedAt ? `<br><small>Başlangıç: ${esc(b.startedAt)}</small>` : ""}${b.finishedAt ? `<br><small>Bitiş: ${esc(b.finishedAt)}</small>` : ""}${a !== null ? `<br><small>★ ${+a.toFixed(2)} (${Object.entries(b.ratings).map(([k, v]) => esc(k) + ": " + v).join(", ")})</small>` : ""}</p><div class="acts" style="margin-top:12px">${plan}${back}${delBtn(b)}<button data-a="imgtog" data-v="${b.id}">Görseller</button></div>${st.imgOpen === b.id ? imgPanel(b) : ""}</div></div>`;};
 const sideDet = () => { const b = books.find(x => x.id === st.sel); return `<aside class="side">${b ? `<button class="x" data-a="selx" aria-label="Kapat">✕</button>${detail(b)}` : '<div class="ph muted">Ayrıntıyı ve 3B kitabı görmek için bir kitaba tıkla.</div>'}</aside>`; };
 const det = l => { const b = l.find(x => x.id === st.sel); return b ? detail(b) : ""; };
 const chipRow = (items, cur, act) => items.map(([k, l]) => `<button class="chip" data-a="${act}" data-v="${k}" aria-pressed="${cur === k}">${l}</button>`).join("");
@@ -259,7 +258,7 @@ const planCard = full => {
   h += p.items.map(({ b, s, e }) => `<div class="pi"><div><strong>${esc(b.title)}</strong><br><small><span class="tag">${sizeOf(b.pages)}</span>${b.pages} sayfa${full ? `, ${fmt(iso(ym, s))} - ${fmt(iso(ym, e))} (${e - s + 1} gün)` : ""}</small></div><button data-a="prem" data-v="${b.id}" aria-label="Plandan çıkar">✕</button></div>`).join("");
   return h + `<div class="tiles"><div class="tile"><b>${p.total}</b>toplam sayfa</div><div class="tile"><b>${Math.round(p.daily * 10) / 10}</b>günlük sayfa (${p.days} gün)</div></div></div>`;
 };
-const readBtn = b => st.fin === b.id ? `<input type="date" id="fd" value="${today}" aria-label="Bitiş tarihi">${MEMBERS.map((m, i) => `<input type="number" id="r${i}" min="0" max="5" step="0.25" placeholder="${esc(m)} puanı" style="width:112px" aria-label="${esc(m)} puanı, 5 üzerinden">`).join("")}<button class="primary" data-a="save" data-v="${b.id}">Kaydet</button><button data-a="cancel">Vazgeç</button>` : `<button class="primary" data-a="ask" data-v="${b.id}">Okundu</button>`;
+const readBtn = b => st.fin === b.id ? `<label style="display:flex;flex-direction:column;gap:2px"><small>Başlangıç</small><input type="date" id="sd" value="${esc(b.startedAt || b.start || "")}" aria-label="Başlangıç tarihi"></label><label style="display:flex;flex-direction:column;gap:2px"><small>Bitiş</small><input type="date" id="fd" value="${esc(b.finishedAt || today)}" aria-label="Bitiş tarihi"></label>${MEMBERS.map((m, i) => `<input type="number" id="r${i}" min="0" max="5" step="0.25" value="${b.ratings && b.ratings[m] != null ? b.ratings[m] : ""}" placeholder="${esc(m)} puanı" style="width:112px" aria-label="${esc(m)} puanı, 5 üzerinden">`).join("")}<button class="primary" data-a="save" data-v="${b.id}">Kaydet</button><button data-a="cancel">Vazgeç</button>` : (b.status === "read" ? `<button data-a="ask" data-v="${b.id}">Tarih / puan düzenle</button>` : `<button class="primary" data-a="ask" data-v="${b.id}">Okundu</button>`);
 const delBtn = b => st.del === b.id ? `<button data-a="del2" data-v="${b.id}">Evet, sil</button><button data-a="cancel">Vazgeç</button>` : `<button data-a="del" data-v="${b.id}">Sil</button>`;
 
 const configured = !firebaseConfig.apiKey.startsWith("YOUR_");
@@ -384,12 +383,16 @@ document.addEventListener("click", async e => {
   else if (a === "clear") { if (!t.dataset.sure) { t.dataset.sure = 1; t.textContent = "Emin misin? Tekrar tıkla"; return; } books = []; save(); t.remove(); }
   else if (a === "ask") { st.fin = v; st.del = null; }
   else if (a === "cancel") { st.fin = st.del = null; }
-  else if (a === "save") {
+else if (a === "save") {
     const d = $("fd") && $("fd").value; if (!d) return;
-    st.fin = null; st.pick = null; const ratings = {}; MEMBERS.forEach((m, i) => { const x = parseFloat($("r" + i).value); if (x >= 0 && x <= 5) ratings[m] = x; }); await api.update(v, { status: "read", finishedAt: d, ratings }); render(); return;
+    const sd = ($("sd") && $("sd").value) || null;
+    st.fin = null; st.pick = null;
+    const ratings = {};
+    MEMBERS.forEach((m, i) => { const x = parseFloat($("r" + i).value); if (x >= 0 && x <= 5) ratings[m] = x; });
+    await api.update(v, { status: "read", startedAt: sd, finishedAt: d, ratings });
+    render(); return;
   }
-  else if (a === "unread") { await api.update(v, { status: "tbr", finishedAt: null, plan: null, planAt: null, start: null, end: null }); return; }
-  else if (a === "del") { st.del = v; st.fin = null; }
+  else if (a === "unread") { await api.update(v, { status: "tbr", startedAt: null, finishedAt: null, plan: null, planAt: null, start: null, end: null }); return; } else if (a === "del") { st.del = v; st.fin = null; }
   else if (a === "del2") { st.del = null; await api.remove(v); render(); return; }
   render();
 });
