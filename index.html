@@ -210,9 +210,7 @@ const mn = i => new Date(2000, i, 1).toLocaleDateString("tr-TR", { month: "short
 const counts = (l, k) => { const o = {}; l.forEach(b => { const x = (k(b) || "").trim(); if (x) o[x] = (o[x] || 0) + 1; }); return Object.entries(o).sort((p, q) => q[1] - p[1]); };
 const hbars = (e, col) => { const mx = Math.max(1, ...e.map(x => x[1])); return e.map(([n, c]) => `<div class="hb"><span>${esc(n)}</span><i style="--w:${c / mx * 100}%;--bc:${col ? col(n) : "var(--gold)"}"></i><b>${c}</b></div>`).join(""); };
 const spine = (b, n) => {
-  const t = Math.sqrt(Math.min(b.pages || 0, 1200) / 1200);
-  const w = Math.round(25 + t * 9);             // 25–34 px genişlik
-  const h = Math.round(w * (3.92 / 0.5));       // 196–267 px yükseklik (tam 0.5 × 3.92 oranı)
+  const w = 30, h = 235; // tüm kitaplar aynı boy (0.5 × 3.92 oranı)
   const on = st.sel === b.id || (st.view === "rnd" && st.pick && st.pick.id === b.id);
   return `<button class="spine${b.status === "read" ? " done" : b.status === "reading" ? " now" : ""}${on ? " sel" : ""}" data-a="sel" data-v="${b.id}" title="${esc(b.title)} - ${esc(b.author)}" style="--h:${h}px;--w:${w}px;--c:hsl(${gHue(b.genre)} 38% ${30 + hue(b.title) % 8}%)${cssUrl(b.img && b.img.spine) ? `;background:linear-gradient(90deg,#fff3,#0000 20%,#0000 78%,#0005),${cssUrl(b.img.spine)} center/cover;color:transparent` : ""}">${n ? n + ". " : ""}${esc(b.title)}</button>`;
 };
