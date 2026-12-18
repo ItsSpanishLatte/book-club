@@ -175,8 +175,7 @@ const shrink = (file, max) => new Promise((ok, no) => {
 });
 const SLOTS = [["front", "Ön kapak"], ["spine", "Yan (sırt)"], ["back", "Arka kapak"]];
 const book3d = b => {
-  const t = Math.sqrt(Math.min(b.pages || 0, 1200) / 1200), D = Math.round(22 + t * 36), im = b.img || {};
-  const f = (cls, u, inner) => `<div class="face ${cls}"${cssUrl(u) ? ` style="background-image:${cssUrl(u)}"` : ""}>${cssUrl(u) ? "" : inner}</div>`;
+const D = Math.round(285 * (0.5 / 3.92)), im = b.img || {}; // 285px yükseklik için 36px kalınlık  const f = (cls, u, inner) => `<div class="face ${cls}"${cssUrl(u) ? ` style="background-image:${cssUrl(u)}"` : ""}>${cssUrl(u) ? "" : inner}</div>`;
   return `<div class="scene" role="img" aria-label="${attr(b.title)}, üç boyutlu kitap. Sürükleyerek döndür."><div class="bk" data-id="${b.id}" style="--W:190px;--H:285px;--D:${D}px;--c:hsl(${gHue(b.genre)} 38% 33%)">${f("f", im.front, `<span>${esc(b.title)}<br><small>${esc(b.author)}</small></span>`)}${f("bkb", im.back, `<span><small>${esc(b.author)}</small></span>`)}${f("sp", im.spine, `<span>${esc(b.title)}</span>`)}<div class="face rt"></div><div class="face tp"></div><div class="face bt"></div></div></div><div class="acts" style="justify-content:center;margin-top:6px"><button data-a="face" data-v="0">Ön</button><button data-a="face" data-v="90">Sırt</button><button data-a="face" data-v="180">Arka</button></div>`;
 };
 const imgPanel = b => `<div class="imgs"><p class="muted" style="margin:0 0 6px">En kolayı: görseli kopyala (sağ tık, Görseli kopyala), satırdaki kutulardan birine tıkla ve Ctrl+V yap. Görseli satıra sürükleyip bırakabilir, dosya seçebilir ya da link yapıştırıp Ekle'ye basabilirsin.</p>${SLOTS.map(([k, l]) => `<div class="slot"><strong>${l}</strong><input type="file" accept="image/*" data-slot="${k}" data-id="${b.id}" aria-label="${l} dosyası"><input type="url" placeholder="veya görsel linki" value="${b.img && /^https?:/.test(b.img[k] || "") ? attr(b.img[k]) : ""}" data-slot="${k}" data-id="${b.id}" aria-label="${l} linki"><button class="primary" data-a="imgurl" data-v="${b.id}|${k}">Ekle</button>${b.img && b.img[k] ? `<button data-a="imgclr" data-v="${b.id}|${k}">Kaldır</button>` : ""}</div>`).join("")}<p class="imsg" role="status" style="color:var(--gold);margin:6px 0 0">${esc(st.imgMsg)}</p></div>`;
@@ -212,8 +211,10 @@ const counts = (l, k) => { const o = {}; l.forEach(b => { const x = (k(b) || "")
 const hbars = (e, col) => { const mx = Math.max(1, ...e.map(x => x[1])); return e.map(([n, c]) => `<div class="hb"><span>${esc(n)}</span><i style="--w:${c / mx * 100}%;--bc:${col ? col(n) : "var(--gold)"}"></i><b>${c}</b></div>`).join(""); };
 const spine = (b, n) => {
   const t = Math.sqrt(Math.min(b.pages || 0, 1200) / 1200);
+  const w = Math.round(25 + t * 9);             // 25–34 px genişlik
+  const h = Math.round(w * (3.92 / 0.5));       // 196–267 px yükseklik (tam 0.5 × 3.92 oranı)
   const on = st.sel === b.id || (st.view === "rnd" && st.pick && st.pick.id === b.id);
-  return `<button class="spine${b.status === "read" ? " done" : b.status === "reading" ? " now" : ""}${on ? " sel" : ""}" data-a="sel" data-v="${b.id}" title="${esc(b.title)} - ${esc(b.author)}" style="--h:${Math.round(120 + t * 110)}px;--w:${Math.round(28 + t * 30)}px;--c:hsl(${gHue(b.genre)} 38% ${30 + hue(b.title) % 8}%)${cssUrl(b.img && b.img.spine) ? `;background:linear-gradient(90deg,#fff3,#0000 20%,#0000 78%,#0005),${cssUrl(b.img.spine)} center/cover;color:transparent` : ""}">${n ? n + ". " : ""}${esc(b.title)}</button>`;
+  return `<button class="spine${b.status === "read" ? " done" : b.status === "reading" ? " now" : ""}${on ? " sel" : ""}" data-a="sel" data-v="${b.id}" title="${esc(b.title)} - ${esc(b.author)}" style="--h:${h}px;--w:${w}px;--c:hsl(${gHue(b.genre)} 38% ${30 + hue(b.title) % 8}%)${cssUrl(b.img && b.img.spine) ? `;background:linear-gradient(90deg,#fff3,#0000 20%,#0000 78%,#0005),${cssUrl(b.img.spine)} center/cover;color:transparent` : ""}">${n ? n + ". " : ""}${esc(b.title)}</button>`;
 };
 const cover = (b, n) => {
   const on = st.sel === b.id || (st.view === "rnd" && st.pick && st.pick.id === b.id), u = cssUrl(b.img && b.img.front);
