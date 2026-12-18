@@ -458,8 +458,7 @@ function render() {
   if (st.view === "lib") {
     const f = l => l.filter(b => st.size === "ALL" || sizeOf(b.pages) === st.size);
     const T = f(tbr), N = f(books.filter(b => b.status === "reading")), R = byDate(f(read)).reverse();
-    h += '<div class="split2"><div class="mainc"><div style="margin-top:22px">' + chipRow([["ALL", `Hepsi (${tbr.length})`], ...SIZES.map(s => [s[0], `${s[0]} (${tbr.filter(b => sizeOf(b.pages) === s[0]).length})`])], st.size, "size") + "</div>";
-    h += `<h2>Okunacaklar</h2><p class="muted" style="margin:0">${st.size === "ALL" ? "Tüm raflar" : st.size + " rafı"}: ${T.length} kitap. ${st.mode === "cover" ? "Kapak görseli eklenmemişse örnek kapak görünür." : "Kalın kitap uzun, renk türü gösterir."}</p>${shelves(T)}`;
+    h += '<div class="split2"><div class="mainc"><div style="margin-top:22px">' + chipRow([["ALL", `Hepsi (${books.length})`], ...SIZES.map(s => [s[0], `${s[0]} (${books.filter(b => sizeOf(b.pages) === s[0]).length})`])], st.size, "size") + "</div>";    h += `<h2>Okunacaklar</h2><p class="muted" style="margin:0">${st.size === "ALL" ? "Tüm raflar" : st.size + " rafı"}: ${T.length} kitap. ${st.mode === "cover" ? "Kapak görseli eklenmemişse örnek kapak görünür." : "Kalın kitap uzun, renk türü gösterir."}</p>${shelves(T)}`;
     h += `<h2>Şu an okunuyor</h2><p class="muted" style="margin:0">${N.length} kitap. Mavi şeritli olanlar. Planı onaylayınca buraya geçer.</p>${shelves(N)}`;
     h += `<h2>Okunanlar</h2><p class="muted" style="margin:0">${R.length} kitap. Altın şeritli olanlar bitti.</p>${shelves(R)}`;
     h += "</div>" + sideDet() + "</div>";
