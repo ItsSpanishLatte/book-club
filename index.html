@@ -8,18 +8,23 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#1f151b;--glow:#3d2433;--panel:#2b1d26;--line:#452e3c;--ink:#f8ecf2;--muted:#b89aa9;--gold:#f2adc5;--now:#b8e0f5;--shelf:#4a2d3b;color-scheme:dark}
-:root[data-theme=purple]{--bg:#191524;--glow:#312647;--panel:#241e33;--line:#3b3252;--ink:#f1ecfa;--muted:#a99ec2;--gold:#c9a8f5;--now:#f2b6d8;--shelf:#382d52}
-:root[data-theme=yellow]{--bg:#1d1a12;--glow:#3b331d;--panel:#282419;--line:#423b29;--ink:#f7f2e4;--muted:#b8ae92;--gold:#f3d786;--now:#a9d6f0;--shelf:#4a3f26}
-:root[data-theme=blue]{--bg:#121b24;--glow:#20364a;--panel:#1a2733;--line:#2d4254;--ink:#eaf3fa;--muted:#92adc2;--gold:#9ecdf2;--now:#f2b8cf;--shelf:#2a3f52}
-:root[data-theme=dark]{--bg:#101c2a;--glow:#1d3550;--panel:#182a3d;--line:#2b4157;--ink:#eef1f4;--muted:#93a3b5;--gold:#e8b04b;--now:#5bc0eb;--shelf:#6b4423}
-:root[data-theme=green]{--bg:#dbe6dc;--glow:#eef4ee;--panel:#e7efe7;--line:#b8cbb9;--ink:#263529;--muted:#556b58;--gold:#8eb596;--now:#89b4c9;--shelf:#8da38f;color-scheme:light}
+:root{--bg:#efe0e6;--glow:#f9edf2;--panel:#f6eaef;--line:#d9bec9;--ink:#3b242f;--muted:#7a5968;--gold:#e3a1b9;--now:#8fb8cf;--shelf:#b894a3;color-scheme:light}
+:root[data-theme=purple]{--bg:#e7e1f0;--glow:#f3effa;--panel:#f0ebf7;--line:#cbc0de;--ink:#2d2240;--muted:#685b80;--gold:#b99ae6;--now:#d99fc2;--shelf:#9e90b8}
+:root[data-theme=yellow]{--bg:#efe8d3;--glow:#f9f3e3;--panel:#f6f0de;--line:#d8ccb0;--ink:#3a311b;--muted:#786d52;--gold:#e6c46c;--now:#8fb8cf;--shelf:#b5a682}
+:root[data-theme=blue]{--bg:#dce6ee;--glow:#eaf2f8;--panel:#e8f0f6;--line:#baccd9;--ink:#1d2e3d;--muted:#526b80;--gold:#89b8de;--now:#d99fb8;--shelf:#8aa0b3}
+:root[data-theme=green]{--bg:#dbe6dc;--glow:#eef4ee;--panel:#e7efe7;--line:#b8cbb9;--ink:#263529;--muted:#556b58;--gold:#8eb596;--now:#89b4c9;--shelf:#8da38f}
+:root[data-mode=dark]{--bg:#1f151b;--glow:#3d2433;--panel:#2b1d26;--line:#452e3c;--ink:#f8ecf2;--muted:#b89aa9;--gold:#f2adc5;--now:#b8e0f5;--shelf:#4a2d3b;color-scheme:dark}
+:root[data-mode=dark][data-theme=purple]{--bg:#191524;--glow:#312647;--panel:#241e33;--line:#3b3252;--ink:#f1ecfa;--muted:#a99ec2;--gold:#c9a8f5;--now:#f2b6d8;--shelf:#382d52}
+:root[data-mode=dark][data-theme=yellow]{--bg:#1d1a12;--glow:#3b331d;--panel:#282419;--line:#423b29;--ink:#f7f2e4;--muted:#b8ae92;--gold:#f3d786;--now:#a9d6f0;--shelf:#4a3f26}
+:root[data-mode=dark][data-theme=blue]{--bg:#121b24;--glow:#20364a;--panel:#1a2733;--line:#2d4254;--ink:#eaf3fa;--muted:#92adc2;--gold:#9ecdf2;--now:#f2b8cf;--shelf:#2a3f52}
+:root[data-mode=dark][data-theme=green]{--bg:#141e17;--glow:#223829;--panel:#1c2920;--line:#304536;--ink:#eaf4ec;--muted:#96b09b;--gold:#9ec9a6;--now:#9ecde0;--shelf:#2e4234}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(900px 400px at 50% -100px,var(--glow),#0000),var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .themes{display:flex;gap:8px;align-items:center}
 .sw{width:26px;height:26px;padding:0;border-radius:99px;border:2px solid var(--line);background:var(--sc)}
 .sw[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.mtog{padding:4px 10px;border-radius:99px;font-size:.82rem;margin-left:4px}
 main{max-width:1120px;margin:0 auto;padding:36px 18px 90px}
 h1,h2,h3,.big{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0}
 h1{font-size:2.7rem;line-height:1.05}h2{font-size:1.35rem;margin:30px 0 2px}h3{font-size:1.2rem}
@@ -164,12 +169,19 @@ const top = (list, key) => {
 const st = { mode: (() => { try { return localStorage.getItem("bc_mode") === "cover" ? "cover" : "spine"; } catch { return "spine"; } })(), imgOpen: null, imgMsg: "", anim: null, plan: today.slice(0, 7), pstart: null, sel: null, fin: null, del: null, view: "lib", size: "ALL", rsize: "XS", month: today.slice(0, 7), year: today.slice(0, 4), pick: null };
 let books = [], db, col;
 const TABS = [["lib", "Kitaplık"], ["rnd", "Rastgele seç"], ["plan", "Aylık plan"], ["mon", "Aylık özet"], ["yr", "Yıl sonu özeti"]];
-const THEMES = [["pink", "Pastel pembe", "#f2adc5"], ["purple", "Pastel mor", "#c9a8f5"], ["yellow", "Pastel sarı", "#f3d786"], ["blue", "Pastel mavi", "#9ecdf2"], ["green", "Adaçayı yeşili", "#8eb596"], ["dark", "Klasik koyu", "#182a3d"]];
-  const applyTheme = t => {
-  document.documentElement.dataset.theme = t;
-  try { localStorage.setItem("bc_theme", t); } catch {}
-  $("themes").innerHTML = THEMES.map(([k, l, c]) => `<button class="sw" data-a="theme" data-v="${k}" title="${l}" aria-label="${l}" aria-pressed="${t === k}" style="--sc:${c}"></button>`).join("");
+const THEMES = [["pink", "Pastel pembe", "#e8a8be"], ["purple", "Pastel mor", "#c2a2f0"], ["yellow", "Pastel sarı", "#ebd07e"], ["blue", "Pastel mavi", "#96c3e8"], ["green", "Adaçayı yeşili", "#8eb596"]];
+const applyTheme = (t, m) => {
+  const curT = t || document.documentElement.dataset.theme || "pink";
+  const curM = m || document.documentElement.dataset.mode || "dark";
+  document.documentElement.dataset.theme = curT;
+  document.documentElement.dataset.mode = curM;
+  try { localStorage.setItem("bc_theme", curT); localStorage.setItem("bc_tmode", curM); } catch {}
+  $("themes").innerHTML = THEMES.map(([k, l, c]) => `<button class="sw" data-a="theme" data-v="${k}" title="${l}" aria-label="${l}" aria-pressed="${curT === k}" style="--sc:${c}"></button>`).join("") + `<button class="mtog" data-a="tmode" aria-pressed="${curM === "dark"}">${curM === "dark" ? "☀️ Normal" : "🌙 Koyu"}</button>`;
 };
+applyTheme(
+  (() => { try { return localStorage.getItem("bc_theme") || "pink"; } catch { return "pink"; } })(),
+  (() => { try { return localStorage.getItem("bc_tmode") || "dark"; } catch { return "dark"; } })()
+);
 applyTheme((() => { try { return localStorage.getItem("bc_theme") || "pink"; } catch { return "pink"; } })());
 $("who").innerHTML = MEMBERS.map(m => `<option>${esc(m)}</option>`).join("");
 try { const w = localStorage.getItem("who"); if (MEMBERS.includes(w)) $("who").value = w; } catch {}
@@ -387,7 +399,8 @@ document.addEventListener("click", async e => {
   else if (a === "sel") { st.anim = null; st.sel = st.sel === v ? null : v; st.fin = st.del = null; }
   else if (a === "selx") { st.anim = null; st.sel = null; st.fin = st.del = null; }
   else if (a === "mode") { st.mode = v; try { localStorage.setItem("bc_mode", v); } catch {} } 
-  else if (a === "theme") { applyTheme(v); return; }
+  else if (a === "theme") { applyTheme(v, null); return; }
+  else if (a === "tmode") { applyTheme(null, document.documentElement.dataset.mode === "dark" ? "light" : "dark"); return; }  
   else if (a === "pm") st.month = v;
   else if (a === "plm") st.plan = v;
   else if (a === "padd") { await api.update(v, { plan: st.plan, planAt: Date.now() }); return; }
