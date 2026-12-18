@@ -39,7 +39,7 @@ nav button[aria-current=true]{color:var(--ink);border-color:var(--gold)}
 .chip{border-radius:99px;padding:5px 14px;margin:0 6px 6px 0}
 .chip[aria-pressed=true]{background:var(--gold);color:#1a1419;border-color:var(--gold)}
 #setup{display:none;background:var(--panel);border-left:4px solid var(--gold);border-radius:8px;padding:12px 14px;margin-top:16px}
-#addForm{display:grid;grid-template-columns:2fr 1.5fr 90px 1.2fr 1fr auto;gap:8px}
+#addForm{display:grid;grid-template-columns:2fr 1.4fr 80px 1.2fr 104px 1fr auto;gap:8px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.acts input{padding:6px 8px}
 .shelf{display:flex;align-items:flex-end;gap:4px;padding:22px 16px 0;margin-top:8px;min-height:90px;overflow-x:auto;border-bottom:16px solid var(--shelf);border-radius:3px;box-shadow:0 10px 16px -8px #0009,inset 0 -6px 0 #0004}
 .spine{writing-mode:vertical-rl;height:var(--h);width:var(--w);flex:none;border:0;border-radius:3px 3px 0 0;padding:12px 0;color:#fff;font:600 .78rem/1 Figtree,sans-serif;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(90deg,#fff3,#0000 20%,#0000 78%,#0005),var(--c);transition:transform .15s}
@@ -120,7 +120,7 @@ nav .seg button[aria-pressed=true]{background:var(--gold);color:#1a1419;border-c
 </head>
 <body>
 <main>
-<div class="head"><h1>Kitap Kulübü</h1><div class="themes" id="themes" ...></div></div>
+<div class="head"><h1>Kitap Kulübü</h1><div class="themes" id="themes" role="group" aria-label="Renk teması"></div></div>
   <p class="muted" id="hero" style="margin:8px 0 0"></p>
   <div id="setup"></div>
   <nav id="nav"></nav>
@@ -129,6 +129,7 @@ nav .seg button[aria-pressed=true]{background:var(--gold);color:#1a1419;border-c
     <input id="author" placeholder="Yazar" required maxlength="80" aria-label="Yazar">
     <input id="pages" type="number" min="1" max="3000" placeholder="Sayfa" required aria-label="Sayfa sayısı">
     <input id="genre" placeholder="Türler (virgülle: Roman, Distopya)" maxlength="90" aria-label="Türler, virgülle ayır">
+    <select id="lang" aria-label="Okuma dili"><option value="Türkçe">Türkçe</option><option value="İngilizce">İngilizce</option><option value="Diğer">Diğer</option></select>
     <select id="who" aria-label="Ekleyen"></select>
     <button class="primary" type="button" data-a="add">Rafa ekle</button>
   </div>
@@ -182,12 +183,11 @@ applyTheme(
   (() => { try { return localStorage.getItem("bc_theme") || "pink"; } catch { return "pink"; } })(),
   (() => { try { return localStorage.getItem("bc_tmode") || "dark"; } catch { return "dark"; } })()
 );
-applyTheme((() => { try { return localStorage.getItem("bc_theme") || "pink"; } catch { return "pink"; } })());
 $("who").innerHTML = MEMBERS.map(m => `<option>${esc(m)}</option>`).join("");
 try { const w = localStorage.getItem("who"); if (MEMBERS.includes(w)) $("who").value = w; } catch {}
 $("who").onchange = () => { try { localStorage.setItem("who", $("who").value); } catch {} };
   
-const meta = b => `<span class="tag">${sizeOf(b.pages)}</span><small>${esc(b.author)} · ${b.pages || "?"} sayfa · ${esc(gOf(b).join(", "))} · ekleyen: ${esc(b.addedBy)}</small>`;
+const meta = b => `<span class="tag">${sizeOf(b.pages)}</span><small>${esc(b.author)} · ${b.pages || "?"} sayfa · ${esc(gOf(b).join(", "))}${b.lang ? " · " + esc(b.lang) : ""} · ekleyen: ${esc(b.addedBy)}</small>`;
 const gOf = b => b.genres && b.genres.length ? b.genres : (b.genre ? [b.genre] : []);
 const countsG = l => { const o = {}; l.forEach(b => gOf(b).forEach(x => o[x] = (o[x] || 0) + 1)); return Object.entries(o).sort((p, q) => q[1] - p[1]); };
 const cssUrl = u => /^(https?:\/\/|data:image\/)/i.test(u || "") ? `url('${u.replace(/['"()\\\s<>]/g, c => "%" + c.charCodeAt(0).toString(16).padStart(2, "0")).replace(/&/g, "&amp;")}')` : "";
@@ -257,7 +257,8 @@ const detail = b => {
   const a = avg(b), inPlan = b.plan === st.plan && b.status === "tbr";
   const plan = b.status === "tbr" ? (inPlan ? `<button data-a="prem" data-v="${b.id}">Plandan çıkar</button>` : `<button data-a="padd" data-v="${b.id}">${st.plan === today.slice(0, 7) ? "Bu ayın" : monthName(st.plan)} planına ekle</button>`) : "";
   const back = b.status === "read" ? `${readBtn(b)}<button data-a="unread" data-v="${b.id}">Okunacaklara geri al</button>` : `${b.status === "tbr" ? `<button data-a="reading" data-v="${b.id}">Okunmaya başla</button>` : ""}${readBtn(b)}${b.status === "reading" ? `<button data-a="unread" data-v="${b.id}">Okunacaklara geri al</button>` : ""}`;
-  return `<div class="detail"><div class="v3">${book3d(b)}</div><div class="dinfo"><h3>${esc(b.title)}</h3><p style="margin:4px 0 0">${meta(b)}${b.start && b.status !== "read" ? `<br><small>Okuma planı: ${fmt(b.start)} - ${fmt(b.end)}</small>` : ""}${b.status === "reading" ? `<br><label><small>Başlangıç: </small><input type="date" data-sdedit="${b.id}" value="${esc(b.startedAt || b.start || "")}" style="padding:3px 6px;font-size:.82rem" aria-label="Başlangıç tarihi"></label>` : (b.startedAt ? `<br><small>Başlangıç: ${esc(b.startedAt)}</small>` : "")}${b.finishedAt ? `<br><small>Bitiş: ${esc(b.finishedAt)}</small>` : ""}${a !== null ? `<br><small>★ ${+a.toFixed(2)} (${Object.entries(b.ratings).map(([k, v]) => esc(k) + ": " + v).join(", ")})</small>` : ""}</p><div class="acts" style="margin-top:12px">${plan}${back}${delBtn(b)}<button data-a="imgtog" data-v="${b.id}">Görseller</button></div>${st.imgOpen === b.id ? imgPanel(b) : ""}</div></div>`;};
+return `<div class="detail"><div class="v3">${book3d(b)}</div><div class="dinfo"><h3>${esc(b.title)}</h3><p style="margin:4px 0 0">${meta(b)}${b.start && b.status !== "read" ? `<br><small>Okuma planı: ${fmt(b.start)} - ${fmt(b.end)}</small>` : ""}${b.status === "reading" ? `<br><label><small>Başlangıç: </small><input type="date" data-sdedit="${b.id}" value="${esc(b.startedAt || b.start || "")}" style="padding:3px 6px;font-size:.82rem" aria-label="Başlangıç tarihi"></label>` : (b.startedAt ? `<br><small>Başlangıç: ${esc(b.startedAt)}</small>` : "")}${b.finishedAt ? `<br><small>Bitiş: ${esc(b.finishedAt)}</small>` : ""}${a !== null ? `<br><small>★ ${+a.toFixed(2)} (${Object.entries(b.ratings).map(([k, v]) => esc(k) + ": " + v).join(", ")})</small>` : ""}</p><div class="acts" style="margin-top:12px">${plan}${back}${delBtn(b)}<button data-a="imgtog" data-v="${b.id}">Görseller</button><select data-langedit="${b.id}" aria-label="Okuma dili" style="padding:6px 8px"><option value="" ${!b.lang ? "selected" : ""}>Dil seç...</option><option value="Türkçe" ${b.lang === "Türkçe" ? "selected" : ""}>Türkçe</option><option value="İngilizce" ${b.lang === "İngilizce" ? "selected" : ""}>İngilizce</option><option value="Diğer" ${b.lang === "Diğer" ? "selected" : ""}>Diğer</option></select></div>${st.imgOpen === b.id ? imgPanel(b) : ""}</div></div>`;
+};
 const sideDet = () => { const b = books.find(x => x.id === st.sel); return `<aside class="side">${b ? `<button class="x" data-a="selx" aria-label="Kapat">✕</button>${detail(b)}` : '<div class="ph muted">Ayrıntıyı ve 3B kitabı görmek için bir kitaba tıkla.</div>'}</aside>`; };
 const det = l => { const b = l.find(x => x.id === st.sel); return b ? detail(b) : ""; };
 const chipRow = (items, cur, act) => items.map(([k, l]) => `<button class="chip" data-a="${act}" data-v="${k}" aria-pressed="${cur === k}">${l}</button>`).join("");
@@ -382,8 +383,8 @@ async function doAdd() {
     $("formMsg").textContent = "Kitap adı, yazar, sayfa sayısı ve tür alanlarını doldur."; return;
   }
   st.size = "ALL"; st.view = "lib";
-  await api.add({ title: v("title"), author: v("author"), pages: +$("pages").value, genre: v("genre").split(",")[0].trim(), genres: v("genre").split(",").map(x => x.trim()).filter(Boolean), addedBy: $("who").value, status: "tbr" });
-  $("formMsg").textContent = "Eklendi: " + v("title");
+await api.add({ title: v("title"), author: v("author"), pages: +$("pages").value, genre: v("genre").split(",")[0].trim(), genres: v("genre").split(",").map(x => x.trim()).filter(Boolean), lang: $("lang").value, addedBy: $("who").value, status: "tbr" });
+$("formMsg").textContent = "Eklendi: " + v("title");
   ["title", "author", "pages"].forEach(i => $(i).value = ""); $("title").focus();
 }
 $("addForm").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); doAdd(); } });
@@ -422,7 +423,9 @@ else if (a === "save") {
     await api.update(v, { status: "read", startedAt: sd, finishedAt: d, ratings });
     render(); return;
   }
-else if (a === "reading") { const bk = books.find(x => x.id === v); await api.update(v, { status: "reading", startedAt: (bk && bk.startedAt) || today }); return; }  
+else if (a === "reading") { const bk = books.find(x => x.id === v); await api.update(v, { status: "reading", startedAt: (bk && bk.startedAt) || today }); return; }
+  else if (a === "unread") { await api.update(v, { status: "tbr", startedAt: null, finishedAt: null, plan: null, planAt: null, start: null, end: null }); return; }
+  else if (a === "del") { st.del = v; st.fin = null; }
   else if (a === "del2") { st.del = null; await api.remove(v); render(); return; }
   render();
 });
@@ -434,6 +437,7 @@ document.addEventListener("change", e => {
   if (e.target.id === "padd" && e.target.value) api.update(e.target.value, { plan: st.plan, planAt: Date.now() });
   if (e.target.id === "pstart") { st.pstart = e.target.value; render(); }
   if (e.target.id === "ypick") { st.year = e.target.value; render(); }
+  if (e.target.dataset && e.target.dataset.langedit) { api.update(e.target.dataset.langedit, { lang: e.target.value || null }); }
 });
 
 document.addEventListener("keydown", e => {
@@ -533,7 +537,7 @@ function render() {
     if (!m.length) h += '<p class="muted">Bu ay için okunan kitap kaydı yok.</p>';
     else {
       h += `<div class="tiles"><div class="tile"><b>${m.length}</b>kitap</div><div class="tile"><b>${sum(m).toLocaleString("tr-TR")}</b>sayfa</div><div class="tile"><b>${Math.round(sum(m) / m.length)}</b>ortalama sayfa</div><div class="tile"><b style="font-size:1.2rem">${esc(au[0][0])}</b>en çok okunan yazar</div>${(r => r.length ? `<div class="tile"><b>${(r.reduce((a, c) => a + c, 0) / r.length).toFixed(2)}</b>ortalama puan</div>` : "")(m.map(avg).filter(x => x !== null))}</div>`;
-      h += `<h3>Türler</h3>${hbars(g, n => `hsl(${gHue(n)} 55% 52%)`)}${shelves(m)}`;
+      h += `<h3>Türler</h3>${hbars(g, n => `hsl(${gHue(n)} 55% 52%)`)}<h3>Diller</h3>${hbars(counts(m, b => b.lang || "Belirtilmemiş"))}${shelves(m)}`;
     }
     h += "</div>" + sideDet() + "</div>";
   }
@@ -552,8 +556,9 @@ function render() {
       h += '<div class="wrap">';
       h += `<div class="w full" style="--h:215"><h3>${st.year} kulüp özeti</h3><div class="big">${y.length} kitap, ${sum(y).toLocaleString("tr-TR")} sayfa</div><p class="muted" style="margin:6px 0 0">Kitap başına ortalama ${Math.round(sum(y) / y.length)} sayfa.</p>${shelves(y)}${det(y)}</div>`;
       h += `<div class="w" style="--h:160"><h3>En çok okuduğunuz tür</h3><div class="row2"><div class="donut" style="--h:160;background:conic-gradient(${stops})"></div><div><div class="big" style="font-size:1.8rem">${esc(gs[0][0])}</div>${hbars(gs.slice(0, 4), n => `hsl(${gHue(n)} 55% 52%)`)}</div></div></div>`;
-      h += `<div class="w" style="--h:335"><h3>En çok okuduğunuz yazar</h3><div class="big" style="font-size:2rem">${esc(as[0][0])}</div>${hbars(as, () => "#fff")}</div>`;
-      h += `<div class="w" style="--h:30"><h3>Raflara göre dağılım</h3>${hbars(szs, () => "#fff")}</div>`;
+      h += `<div class="w" style="--h:335"><h3>En çok okuduğunuz yazar</h3><div class="big" style="font-size:2rem">${esc(as[0][0])}</div>${hbars(as)}</div>`;
+      h += `<div class="w" style="--h:30"><h3>Raflara göre dağılım</h3>${hbars(szs)}</div>`;
+      h += `<div class="w"><h3>Okuma dilleri</h3>${hbars(counts(y, b => b.lang || "Belirtilmemiş"))}</div>`;
       h += `<div class="w" style="--h:265"><h3>En uzun ve en kısa kitap</h3><p style="margin:0"><strong>${esc(long.title)}</strong><br><small>${long.pages} sayfa, ${esc(long.author)}</small></p><p><strong>${esc(short.title)}</strong><br><small>${short.pages} sayfa, ${esc(short.author)}</small></p>${(t => t ? `<p><strong>${esc(t.title)}</strong><br><small>en yüksek puan: ${+avg(t).toFixed(2)}</small></p>` : "")(y.filter(b => avg(b) !== null).sort((a, b) => avg(b) - avg(a))[0])}</div>`;
       h += `<div class="w full" style="--h:190"><h3>Aylara göre kitap sayısı (en yoğun ay: ${mn(per.indexOf(pm))})</h3><div class="cols">${per.map((n, i) => `<div><b>${n || ""}</b><i style="--h:${pm ? n / pm * 90 : 0}px"></i>${mn(i)}</div>`).join("")}</div></div>`;
       h += "</div>";
