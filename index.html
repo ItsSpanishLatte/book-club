@@ -162,10 +162,6 @@ const hue = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) 
 const today = new Date().toISOString().slice(0, 10);
 const monthName = ym => new Date(ym + "-15").toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
 const sum = a => a.reduce((t, b) => t + (+b.pages || 0), 0);
-const top = (list, key) => {
-  const m = {}; list.forEach(b => { const k = (key(b) || "").trim(); if (k) m[k] = (m[k] || 0) + 1; });
-  return Object.entries(m).sort((a, b) => b[1] - a[1])[0];
-};
 
 const st = { mode: (() => { try { return localStorage.getItem("bc_mode") === "cover" ? "cover" : "spine"; } catch { return "spine"; } })(), imgOpen: null, editOpen: null, imgMsg: "", anim: null, plan: today.slice(0, 7), pstart: null, sel: null, fin: null, del: null, view: "lib", size: "ALL", rsize: "XS", month: today.slice(0, 7), year: today.slice(0, 4), pick: null };
 let books = [], db, col;
@@ -186,7 +182,7 @@ applyTheme(
 $("who").innerHTML = MEMBERS.map(m => `<option>${esc(m)}</option>`).join("");
 try { const w = localStorage.getItem("who"); if (MEMBERS.includes(w)) $("who").value = w; } catch {}
 $("who").onchange = () => { try { localStorage.setItem("who", $("who").value); } catch {} };
-  
+
 const meta = b => `<span class="tag">${sizeOf(b.pages)}</span><small>${esc(b.author)} · ${b.pages || "?"} sayfa · ${esc(gOf(b).join(", "))}${b.lang ? " · " + esc(b.lang) : ""} · ekleyen: ${esc(b.addedBy)}</small>`;
 const gOf = b => b.genres && b.genres.length ? b.genres : (b.genre ? [b.genre] : []);
 const countsG = l => { const o = {}; l.forEach(b => gOf(b).forEach(x => o[x] = (o[x] || 0) + 1)); return Object.entries(o).sort((p, q) => q[1] - p[1]); };
@@ -209,7 +205,7 @@ const book3d = b => {
   return `<div class="scene" role="img" aria-label="${attr(b.title)}, üç boyutlu kitap. Sürükleyerek döndür."><div class="bk" data-id="${b.id}" style="--W:190px;--H:285px;--D:${D}px;--c:hsl(${gHue(b.genre)} 38% 33%)">${f("f", im.front, `<span>${esc(b.title)}<br><small>${esc(b.author)}</small></span>`)}${f("bkb", im.back, `<span><small>${esc(b.author)}</small></span>`)}${f("sp", im.spine, `<span>${esc(b.title)}</span>`)}<div class="face rt"></div><div class="face tp"></div><div class="face bt"></div></div></div><div class="acts" style="justify-content:center;margin-top:6px"><button data-a="face" data-v="0">Ön</button><button data-a="face" data-v="90">Sırt</button><button data-a="face" data-v="180">Arka</button></div>`;
 };
 const imgPanel = b => `<div class="imgs"><p class="muted" style="margin:0 0 6px">En kolayı: görseli kopyala (sağ tık, Görseli kopyala), satırdaki kutulardan birine tıkla ve Ctrl+V yap. Görseli satıra sürükleyip bırakabilir, dosya seçebilir ya da link yapıştırıp Ekle'ye basabilirsin.</p>${SLOTS.map(([k, l]) => `<div class="slot"><strong>${l}</strong><input type="file" accept="image/*" data-slot="${k}" data-id="${b.id}" aria-label="${l} dosyası"><input type="url" placeholder="veya görsel linki" value="${b.img && /^https?:/.test(b.img[k] || "") ? attr(b.img[k]) : ""}" data-slot="${k}" data-id="${b.id}" aria-label="${l} linki"><button class="primary" data-a="imgurl" data-v="${b.id}|${k}">Ekle</button>${b.img && b.img[k] ? `<button data-a="imgclr" data-v="${b.id}|${k}">Kaldır</button>` : ""}</div>`).join("")}<p class="imsg" role="status" style="color:var(--gold);margin:6px 0 0">${esc(st.imgMsg)}</p></div>`;
-const editPanel = b => `<div class="imgs" style="display:grid;gap:8px"><input id="e_title" value="${attr(b.title)}" placeholder="Kitap adı" maxlength="120" aria-label="Kitap adı"><input id="e_author" value="${attr(b.author)}" placeholder="Yazar" maxlength="80" aria-label="Yazar"><input id="e_pages" type="number" min="1" max="3000" value="${attr(String(b.pages || ""))}" placeholder="Sayfa" aria-label="Sayfa sayısı"><input id="e_genre" list="genres" value="${attr(gOf(b).join(", "))}" placeholder="Türler (virgülle)" maxlength="90" aria-label="Türler"><select id="e_lang" aria-label="Okuma dili">${["Türkçe", "İngilizce", "Diğer"].map(l => `<option value="${l}" ${b.lang === l ? "selected" : ""}>${l}</option>`).join("")}</select><select id="e_who" aria-label="Ekleyen">${[...new Set([...MEMBERS, b.addedBy].filter(Boolean))].map(m => `<option ${b.addedBy === m ? "selected" : ""}>${esc(m)}</option>`).join("")}</select><div class="acts"><button class="primary" data-a="editsave" data-v="${b.id}">Kaydet</button><button data-a="edittog" data-v="${b.id}">Vazgeç</button></div></div>`;
+const editPanel = b => `<div class="imgs" style="display:grid;gap:8px"><input id="e_title" value="${attr(b.title)}" placeholder="Kitap adı" maxlength="120" aria-label="Kitap adı"><input id="e_author" value="${attr(b.author)}" placeholder="Yazar" maxlength="80" aria-label="Yazar"><input id="e_pages" type="number" min="1" max="3000" value="${attr(String(b.pages || ""))}" placeholder="Sayfa" aria-label="Sayfa sayısı"><input id="e_genre" list="genres" value="${attr(gOf(b).join(", "))}" placeholder="Türler (virgülle)" maxlength="90" aria-label="Türler"><select id="e_lang" aria-label="Okuma dili">${["Türkçe", "İngilizce", "Diğer"].map(l => `<option value="${l}" ${b.lang === l ? "selected" : ""}>${l}</option>`).join("")}</select><select id="e_who" aria-label="Ekleyen">${[...new Set([...MEMBERS, b.addedBy].filter(Boolean))].map(m => `<option ${b.addedBy === m ? "selected" : ""}>${esc(m)}</option>`).join("")}</select><input id="e_file" type="url" value="${attr(b.fileUrl || "")}" placeholder="Drive / PDF / EPUB linki (isteğe bağlı)" aria-label="Dosya linki"><div class="acts"><button class="primary" data-a="editsave" data-v="${b.id}">Kaydet</button><button data-a="edittog" data-v="${b.id}">Vazgeç</button></div></div>`;
 const say = t => { st.imgMsg = t; const m = document.querySelector(".imsg"); if (m) m.textContent = t; };
 const probe1 = (u, pol) => new Promise(ok => { const im = new Image(); im.referrerPolicy = pol; im.onload = () => ok(true); im.onerror = () => ok(false); im.src = u; setTimeout(() => ok(false), 10000); });
 const probe = async u => (await probe1(u, "no-referrer")) || (await probe1(u, "origin"));
@@ -258,7 +254,8 @@ const detail = b => {
   const a = avg(b), inPlan = b.plan === st.plan && b.status === "tbr";
   const plan = b.status === "tbr" ? (inPlan ? `<button data-a="prem" data-v="${b.id}">Plandan çıkar</button>` : `<button data-a="padd" data-v="${b.id}">${st.plan === today.slice(0, 7) ? "Bu ayın" : monthName(st.plan)} planına ekle</button>`) : "";
   const back = b.status === "read" ? `${readBtn(b)}<button data-a="unread" data-v="${b.id}">Okunacaklara geri al</button>` : `${b.status === "tbr" ? `<button data-a="reading" data-v="${b.id}">Okunmaya başla</button>` : ""}${readBtn(b)}${b.status === "reading" ? `<button data-a="unread" data-v="${b.id}">Okunacaklara geri al</button>` : ""}`;
-  return `<div class="detail"><div class="v3">${book3d(b)}</div><div class="dinfo"><h3>${esc(b.title)}</h3><p style="margin:4px 0 0">${meta(b)}${b.start && b.status !== "read" ? `<br><small>Okuma planı: ${fmt(b.start)} - ${fmt(b.end)}</small>` : ""}${b.status === "reading" ? `<br><label><small>Başlangıç: </small><input type="date" data-sdedit="${b.id}" value="${esc(b.startedAt || b.start || "")}" style="padding:3px 6px;font-size:.82rem" aria-label="Başlangıç tarihi"></label>` : (b.startedAt ? `<br><small>Başlangıç: ${esc(b.startedAt)}</small>` : "")}${b.finishedAt ? `<br><small>Bitiş: ${esc(b.finishedAt)}</small>` : ""}${a !== null ? `<br><small>★ ${+a.toFixed(2)} (${Object.entries(b.ratings).map(([k, v]) => esc(k) + ": " + v).join(", ")})</small>` : ""}</p><div class="acts" style="margin-top:12px">${plan}${back}${delBtn(b)}<button data-a="imgtog" data-v="${b.id}">Görseller</button><button data-a="edittog" data-v="${b.id}">Bilgileri düzenle</button><select data-langedit="${b.id}" aria-label="Okuma dili" style="padding:6px 8px"><option value="" ${!b.lang ? "selected" : ""}>Dil seç...</option><option value="Türkçe" ${b.lang === "Türkçe" ? "selected" : ""}>Türkçe</option><option value="İngilizce" ${b.lang === "İngilizce" ? "selected" : ""}>İngilizce</option><option value="Diğer" ${b.lang === "Diğer" ? "selected" : ""}>Diğer</option></select></div>${st.imgOpen === b.id ? imgPanel(b) : ""}${st.editOpen === b.id ? editPanel(b) : ""}</div></div>`;
+  const fileBtn = b.fileUrl && /^https?:\/\//i.test(b.fileUrl) ? `<a class="primary" href="${attr(b.fileUrl)}" target="_blank" rel="noopener noreferrer" style="padding:9px 12px;border-radius:8px;text-decoration:none;display:inline-block">📥 Dosya (PDF/EPUB)</a>` : "";
+  return `<div class="detail"><div class="v3">${book3d(b)}</div><div class="dinfo"><h3>${esc(b.title)}</h3><p style="margin:4px 0 0">${meta(b)}${b.start && b.status !== "read" ? `<br><small>Okuma planı: ${fmt(b.start)} - ${fmt(b.end)}</small>` : ""}${b.status === "reading" ? `<br><label><small>Başlangıç: </small><input type="date" data-sdedit="${b.id}" value="${esc(b.startedAt || b.start || "")}" style="padding:3px 6px;font-size:.82rem" aria-label="Başlangıç tarihi"></label>` : (b.startedAt ? `<br><small>Başlangıç: ${esc(b.startedAt)}</small>` : "")}${b.finishedAt ? `<br><small>Bitiş: ${esc(b.finishedAt)}</small>` : ""}${a !== null ? `<br><small>★ ${+a.toFixed(2)} (${Object.entries(b.ratings).map(([k, v]) => esc(k) + ": " + v).join(", ")})</small>` : ""}</p><div class="acts" style="margin-top:12px">${plan}${back}${delBtn(b)}${fileBtn}<button data-a="imgtog" data-v="${b.id}">Görseller</button><button data-a="edittog" data-v="${b.id}">Bilgileri düzenle</button><select data-langedit="${b.id}" aria-label="Okuma dili" style="padding:6px 8px"><option value="" ${!b.lang ? "selected" : ""}>Dil seç...</option><option value="Türkçe" ${b.lang === "Türkçe" ? "selected" : ""}>Türkçe</option><option value="İngilizce" ${b.lang === "İngilizce" ? "selected" : ""}>İngilizce</option><option value="Diğer" ${b.lang === "Diğer" ? "selected" : ""}>Diğer</option></select></div>${st.imgOpen === b.id ? imgPanel(b) : ""}${st.editOpen === b.id ? editPanel(b) : ""}</div></div>`;
 };
 const sideDet = () => { const b = books.find(x => x.id === st.sel); return `<aside class="side">${b ? `<button class="x" data-a="selx" aria-label="Kapat">✕</button>${detail(b)}` : '<div class="ph muted">Ayrıntıyı ve 3B kitabı görmek için bir kitaba tıkla.</div>'}</aside>`; };
 const det = l => { const b = l.find(x => x.id === st.sel); return b ? detail(b) : ""; };
@@ -291,92 +288,20 @@ const planCard = full => {
 const readBtn = b => st.fin === b.id ? `<label style="display:flex;flex-direction:column;gap:2px"><small>Başlangıç</small><input type="date" id="sd" value="${esc(b.startedAt || b.start || "")}" aria-label="Başlangıç tarihi"></label><label style="display:flex;flex-direction:column;gap:2px"><small>Bitiş</small><input type="date" id="fd" value="${esc(b.finishedAt || today)}" aria-label="Bitiş tarihi"></label>${MEMBERS.map((m, i) => `<input type="number" id="r${i}" min="0" max="5" step="0.25" value="${b.ratings && b.ratings[m] != null ? b.ratings[m] : ""}" placeholder="${esc(m)} puanı" style="width:112px" aria-label="${esc(m)} puanı, 5 üzerinden">`).join("")}<button class="primary" data-a="save" data-v="${b.id}">Kaydet</button><button data-a="cancel">Vazgeç</button>` : (b.status === "read" ? `<button data-a="ask" data-v="${b.id}">Tarih / puan düzenle</button>` : `<button class="primary" data-a="ask" data-v="${b.id}">Okundu</button>`);
 const delBtn = b => st.del === b.id ? `<button data-a="del2" data-v="${b.id}">Evet, sil</button><button data-a="cancel">Vazgeç</button>` : `<button data-a="del" data-v="${b.id}">Sil</button>`;
 
-const configured = !firebaseConfig.apiKey.startsWith("YOUR_");
-const LS = "bc_books";
-const save = () => { try { localStorage.setItem(LS, JSON.stringify(books)); } catch {} };
-let api;
-
-if (configured) {
-  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-  const { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } =
-    await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-  db = getFirestore(initializeApp(firebaseConfig));
-  col = collection(db, "books");
-  api = {
-    add: d => addDoc(col, { ...d, createdAt: serverTimestamp() }),
-    update: (id, p) => updateDoc(doc(db, "books", id), p),
-    remove: id => deleteDoc(doc(db, "books", id))
-  };
-  onSnapshot(query(col, orderBy("createdAt")), snap => {
-    books = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    render();
-  }, err => { $("setup").style.display = "block"; $("setup").textContent = "Veriler okunamadı: " + err.message; });
-} else {
-  /* Deneme modu: veriler bu tarayıcıda saklanır */
-  api = {
-    async add(d) { books.push({ id: "l" + Date.now() + Math.random().toString(36).slice(2, 6), ...d, createdAt: Date.now() }); save(); render(); },
-    async update(id, p) { Object.assign(books.find(b => b.id === id), p); save(); render(); },
-    async remove(id) { books = books.filter(b => b.id !== id); save(); render(); }
-  };
-  let raw = null; try { raw = localStorage.getItem(LS); } catch {}
-  if (raw) books = JSON.parse(raw);
-  else {
-    const R = (title, author, pages, genre, addedBy, finishedAt) => ({ title, author, pages, genre: genre.split(", ")[0], genres: genre.split(", "), addedBy, status: "read", finishedAt });
-    const T = (title, author, pages, genre, addedBy) => ({ title, author, pages, genre: genre.split(", ")[0], genres: genre.split(", "), addedBy, status: "tbr" });
-    const [a, b] = MEMBERS;
-    books = [
-      R("Dönüşüm", "Franz Kafka", 90, "Roman", a, "2026-08-14"),
-      R("Sapiens", "Yuval Noah Harari", 480, "Tarih", b, "2026-09-20"),
-      R("Küçük Prens", "Antoine de Saint-Exupéry", 96, "Fabl, Felsefe", a, "2026-10-05"),
-      R("Bir İdam Mahkûmunun Son Günü", "Victor Hugo", 120, "Roman", b, "2026-10-12"),
-      R("Kürk Mantolu Madonna", "Sabahattin Ali", 160, "Roman", a, "2026-11-03"),
-      R("Hayvan Çiftliği", "George Orwell", 152, "Distopya, Hiciv", b, "2026-11-09"),
-      R("Simyacı", "Paulo Coelho", 188, "Roman", a, "2026-11-17"),
-      R("Suç ve Ceza", "Fyodor Dostoyevski", 600, "Roman", b, "2026-11-28"),
-      R("1984", "George Orwell", 352, "Distopya, Bilim kurgu", a, "2026-12-01"),
-      T("Mutluluk", "Zülfü Livaneli", 95, "Roman", a), T("Beyaz Zambaklar Ülkesinde", "Grigory Petrov", 90, "Roman", b),
-      T("Yabancı", "Albert Camus", 120, "Roman", b), T("Şeker Portakalı", "J. M. de Vasconcelos", 184, "Roman", a),
-      T("Fahrenheit 451", "Ray Bradbury", 190, "Distopya", b), T("Sineklerin Tanrısı", "William Golding", 208, "Roman", a),
-      T("Cesur Yeni Dünya", "Aldous Huxley", 288, "Distopya", b), T("Bülbülü Öldürmek", "Harper Lee", 376, "Roman", a),
-      T("Anna Karenina", "Lev Tolstoy", 864, "Roman", b)
-    ].map((x, i) => ({ id: "s" + i, createdAt: i, ...x }));
-    save();
-  }
-  const extra = () => {
-    const [a, b] = MEMBERS; let i = 0;
-    const T = (title, author, pages, genre) => ({ id: "n" + i, createdAt: 100 + i++, title, author, pages, genre: genre.split(", ")[0], genres: genre.split(", "), addedBy: i % 2 ? a : b, status: "tbr" });
-    return [
-      T("Satranç", "Stefan Zweig", 80, "Roman, Klasik"), T("Bir Kadının Yirmi Dört Saati", "Stefan Zweig", 96, "Roman, Klasik"), T("Bartleby", "Herman Melville", 72, "Roman, Klasik"),
-      T("Efendi ile Uşağı", "Lev Tolstoy", 80, "Roman, Klasik"), T("İvan İlyiç'in Ölümü", "Lev Tolstoy", 96, "Roman, Felsefe"), T("Bir Delinin Hatıra Defteri", "Nikolay Gogol", 64, "Hikaye, Klasik"),
-      T("Palto", "Nikolay Gogol", 72, "Hikaye, Klasik"), T("Açlık Sanatçısı", "Franz Kafka", 80, "Hikaye"), T("Yabancı Bir Kadının Mektubu", "Stefan Zweig", 64, "Hikaye, Klasik"), T("Vişne Bahçesi", "Anton Çehov", 96, "Tiyatro, Klasik"),
-      T("Fareler ve İnsanlar", "John Steinbeck", 107, "Roman, Klasik"), T("Vahşetin Çağrısı", "Jack London", 160, "Macera, Klasik"), T("Yaşlı Adam ve Deniz", "Ernest Hemingway", 128, "Roman, Klasik"),
-      T("Romeo ve Juliet", "William Shakespeare", 160, "Tiyatro, Klasik"), T("Yeraltından Notlar", "Fyodor Dostoyevski", 160, "Roman, Felsefe"), T("Anayurt Oteli", "Yusuf Atılgan", 160, "Roman"),
-      T("Kuyucaklı Yusuf", "Sabahattin Ali", 180, "Roman"), T("İçimizdeki Şeytan", "Sabahattin Ali", 176, "Roman"), T("Bir Yaz Gecesi Rüyası", "William Shakespeare", 128, "Tiyatro, Fantastik"), T("Beyaz Geceler", "Fyodor Dostoyevski", 112, "Roman, Klasik"),
-      T("Hobbit", "J. R. R. Tolkien", 310, "Fantastik, Macera"), T("Parfüm", "Patrick Süskind", 255, "Roman, Polisiye"), T("Dorian Gray'in Portresi", "Oscar Wilde", 255, "Roman, Klasik"),
-      T("Çavdar Tarlasında Çocuklar", "J. D. Salinger", 240, "Roman"), T("Uçurtma Avcısı", "Khaled Hosseini", 371, "Roman"), T("Bin Muhteşem Güneş", "Khaled Hosseini", 372, "Roman"),
-      T("Ben, Robot", "Isaac Asimov", 253, "Bilim kurgu"), T("Aylak Adam", "Yusuf Atılgan", 208, "Roman"), T("Otomatik Portakal", "Anthony Burgess", 224, "Distopya, Bilim kurgu"), T("Küçük Kadınlar", "Louisa May Alcott", 380, "Roman, Klasik"),
-      T("Yüzyıllık Yalnızlık", "Gabriel García Márquez", 464, "Roman, Büyülü gerçekçilik"), T("Gurur ve Önyargı", "Jane Austen", 432, "Roman, Klasik"), T("Gölge Rüzgarı", "Carlos Ruiz Zafón", 487, "Roman, Gizem"),
-      T("Jane Eyre", "Charlotte Brontë", 532, "Roman, Klasik"), T("Kitap Hırsızı", "Markus Zusak", 552, "Roman, Tarihi"), T("Homo Deus", "Yuval Noah Harari", 448, "Tarih, Bilim"),
-      T("Uğultulu Tepeler", "Emily Brontë", 416, "Roman, Klasik"), T("Ejderha Dövmeli Kız", "Stieg Larsson", 528, "Polisiye, Gerilim"), T("Benim Adım Kırmızı", "Orhan Pamuk", 512, "Roman, Gizem"), T("İnce Memed", "Yaşar Kemal", 436, "Roman"),
-      T("Dune", "Frank Herbert", 688, "Bilim kurgu"), T("Moby Dick", "Herman Melville", 635, "Roman, Macera"), T("Ulysses", "James Joyce", 933, "Roman, Klasik"),
-      T("Shantaram", "Gregory David Roberts", 944, "Roman, Macera"), T("Budala", "Fyodor Dostoyevski", 704, "Roman, Klasik"), T("Harry Potter ve Zümrüdüanka Yoldaşlığı", "J. K. Rowling", 870, "Fantastik"),
-      T("Taht Oyunları", "George R. R. Martin", 835, "Fantastik"), T("Yabancı (Outlander)", "Diana Gabaldon", 850, "Tarihi, Romantik"), T("Notre Dame'ın Kamburu", "Victor Hugo", 640, "Roman, Klasik"), T("Üç Silahşörler", "Alexandre Dumas", 724, "Macera, Klasik"),
-      T("Sefiller", "Victor Hugo", 1463, "Roman, Klasik"), T("Savaş ve Barış", "Lev Tolstoy", 1225, "Roman, Klasik"), T("Monte Cristo Kontu", "Alexandre Dumas", 1276, "Roman, Macera"),
-      T("Don Kişot", "Miguel de Cervantes", 1056, "Roman, Klasik"), T("Yüzüklerin Efendisi", "J. R. R. Tolkien", 1178, "Fantastik"), T("Atlas Silkindi", "Ayn Rand", 1168, "Roman, Felsefe"),
-      T("Kılıçların Fırtınası", "George R. R. Martin", 1177, "Fantastik"), T("Infinite Jest", "David Foster Wallace", 1079, "Roman"), T("Karamazov Kardeşler", "Fyodor Dostoyevski", 1008, "Roman, Klasik"), T("The Stand", "Stephen King", 1152, "Korku, Gerilim")
-    ];
-  };
-  let seen = null; try { seen = localStorage.getItem("bc_seed"); } catch {}
-  if (seen !== "3") {
-    const have = new Set(books.map(x => x.id));
-    extra().forEach(x => { if (!have.has(x.id)) books.push(x); });
-    try { localStorage.setItem("bc_seed", "3"); } catch {}
-    save();
-  }
-  $("setup").style.display = "block";
-  $("setup").innerHTML = 'Deneme modu: kitaplar şimdilik sadece bu tarayıcıda saklanıyor ve içindekiler örnek. <button data-a="clear" style="margin-left:8px;padding:4px 10px">Tüm örnekleri sil</button>';
+const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+const { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } =
+  await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+db = getFirestore(initializeApp(firebaseConfig));
+col = collection(db, "books");
+const api = {
+  add: d => addDoc(col, { ...d, createdAt: serverTimestamp() }),
+  update: (id, p) => updateDoc(doc(db, "books", id), p),
+  remove: id => deleteDoc(doc(db, "books", id))
+};
+onSnapshot(query(col, orderBy("createdAt")), snap => {
+  books = snap.docs.map(d => ({ id: d.id, ...d.data() }));
   render();
-}
+}, err => { $("setup").style.display = "block"; $("setup").textContent = "Veriler okunamadı: " + err.message; });
 
 async function doAdd() {
   const v = id => $(id).value.trim();
@@ -384,8 +309,8 @@ async function doAdd() {
     $("formMsg").textContent = "Kitap adı, yazar, sayfa sayısı ve tür alanlarını doldur."; return;
   }
   st.size = "ALL"; st.view = "lib";
-await api.add({ title: v("title"), author: v("author"), pages: +$("pages").value, genre: v("genre").split(",")[0].trim(), genres: v("genre").split(",").map(x => x.trim()).filter(Boolean), lang: $("lang").value, addedBy: $("who").value, status: "tbr" });
-$("formMsg").textContent = "Eklendi: " + v("title");
+  await api.add({ title: v("title"), author: v("author"), pages: +$("pages").value, genre: v("genre").split(",")[0].trim(), genres: v("genre").split(",").map(x => x.trim()).filter(Boolean), lang: $("lang").value, addedBy: $("who").value, status: "tbr" });
+  $("formMsg").textContent = "Eklendi: " + v("title");
   ["title", "author", "pages"].forEach(i => $(i).value = ""); $("title").focus();
 }
 $("addForm").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); doAdd(); } });
@@ -403,8 +328,10 @@ document.addEventListener("click", async e => {
     const pg = +$("e_pages").value;
     if (!gv("e_title") || !gv("e_author") || !(pg > 0) || !gv("e_genre")) return;
     const gs = gv("e_genre").split(",").map(x => x.trim()).filter(Boolean);
+    let fu = gv("e_file");
+    if (fu && !/^https?:\/\//i.test(fu)) fu = "https://" + fu;
     st.editOpen = null;
-    await api.update(v, { title: gv("e_title"), author: gv("e_author"), pages: pg, genre: gs[0], genres: gs, lang: $("e_lang").value, addedBy: $("e_who").value });
+    await api.update(v, { title: gv("e_title"), author: gv("e_author"), pages: pg, genre: gs[0], genres: gs, lang: $("e_lang").value, addedBy: $("e_who").value, fileUrl: fu && /^https?:\/\//i.test(fu) ? fu : null });
     render(); return;
   }
   else if (a === "imgclr") { const [id, k] = v.split("|"), bk = books.find(x => x.id === id), img = { ...(bk.img || {}) }; delete img[k]; await api.update(id, { img }); render(); return; }
@@ -422,7 +349,6 @@ document.addEventListener("click", async e => {
   else if (a === "size") st.size = v;
   else if (a === "rsize") { st.rsize = v; st.pick = null; }
   else if (a === "draw") return draw();
-  else if (a === "clear") { if (!t.dataset.sure) { t.dataset.sure = 1; t.textContent = "Emin misin? Tekrar tıkla"; return; } books = []; save(); t.remove(); }
   else if (a === "ask") { st.fin = v; st.del = null; }
   else if (a === "cancel") { st.fin = st.del = null; }
   else if (a === "save") {
@@ -441,7 +367,6 @@ document.addEventListener("click", async e => {
   render();
 });
 document.addEventListener("change", e => {
-  if (e.target.id === "mpick") { st.month = e.target.value; render(); }
   if (e.target.dataset && e.target.dataset.sdedit) { api.update(e.target.dataset.sdedit, { startedAt: e.target.value || null }); }
   const sl = e.target.dataset && e.target.dataset.slot;
   if (sl && e.target.type === "file") { const bk = books.find(x => x.id === e.target.dataset.id); if (bk && e.target.files[0]) setImgFile(bk, sl, e.target.files[0]); }
@@ -507,7 +432,8 @@ function render() {
   if (st.view === "lib") {
     const f = l => l.filter(b => st.size === "ALL" || sizeOf(b.pages) === st.size);
     const T = f(tbr), N = f(books.filter(b => b.status === "reading")), R = byDate(f(read)).reverse();
-    h += '<div class="split2"><div class="mainc"><div style="margin-top:22px">' + chipRow([["ALL", `Hepsi (${books.length})`], ...SIZES.map(s => [s[0], `${s[0]} (${books.filter(b => sizeOf(b.pages) === s[0]).length})`])], st.size, "size") + "</div>";    h += `<h2>Okunacaklar</h2><p class="muted" style="margin:0">${st.size === "ALL" ? "Tüm raflar" : st.size + " rafı"}: ${T.length} kitap. ${st.mode === "cover" ? "Kapak görseli eklenmemişse örnek kapak görünür." : "Kalın kitap uzun, renk türü gösterir."}</p>${shelves(T)}`;
+    h += '<div class="split2"><div class="mainc"><div style="margin-top:22px">' + chipRow([["ALL", `Hepsi (${books.length})`], ...SIZES.map(s => [s[0], `${s[0]} (${books.filter(b => sizeOf(b.pages) === s[0]).length})`])], st.size, "size") + "</div>";
+    h += `<h2>Okunacaklar</h2><p class="muted" style="margin:0">${st.size === "ALL" ? "Tüm raflar" : st.size + " rafı"}: ${T.length} kitap. ${st.mode === "cover" ? "Kapak görseli eklenmemişse örnek kapak görünür." : "Kalın kitap uzun, renk türü gösterir."}</p>${shelves(T)}`;
     h += `<h2>Şu an okunuyor</h2><p class="muted" style="margin:0">${N.length} kitap. Mavi şeritli olanlar. Planı onaylayınca buraya geçer.</p>${shelves(N)}`;
     h += `<h2>Okunanlar</h2><p class="muted" style="margin:0">${R.length} kitap. Altın şeritli olanlar bitti.</p>${shelves(R)}`;
     h += "</div>" + sideDet() + "</div>";
@@ -565,13 +491,13 @@ function render() {
       const per = Array.from({ length: 12 }, (_, i) => y.filter(b => +b.finishedAt.slice(5, 7) === i + 1).length), pm = Math.max(...per);
       let acc = 0; const stops = gs.map(([n, c]) => { const a0 = acc; acc += c / gs.reduce((t, x) => t + x[1], 0) * 100; return `hsl(${gHue(n)} 55% 52%) ${a0}% ${acc}%`; }).join(",");
       h += '<div class="wrap">';
-      h += `<div class="w full" style="--h:215"><h3>${st.year} kulüp özeti</h3><div class="big">${y.length} kitap, ${sum(y).toLocaleString("tr-TR")} sayfa</div><p class="muted" style="margin:6px 0 0">Kitap başına ortalama ${Math.round(sum(y) / y.length)} sayfa.</p>${shelves(y)}${det(y)}</div>`;
-      h += `<div class="w" style="--h:160"><h3>En çok okuduğunuz tür</h3><div class="row2"><div class="donut" style="--h:160;background:conic-gradient(${stops})"></div><div><div class="big" style="font-size:1.8rem">${esc(gs[0][0])}</div>${hbars(gs.slice(0, 4), n => `hsl(${gHue(n)} 55% 52%)`)}</div></div></div>`;
-      h += `<div class="w" style="--h:335"><h3>En çok okuduğunuz yazar</h3><div class="big" style="font-size:2rem">${esc(as[0][0])}</div>${hbars(as)}</div>`;
-      h += `<div class="w" style="--h:30"><h3>Raflara göre dağılım</h3>${hbars(szs)}</div>`;
+      h += `<div class="w full"><h3>${st.year} kulüp özeti</h3><div class="big">${y.length} kitap, ${sum(y).toLocaleString("tr-TR")} sayfa</div><p class="muted" style="margin:6px 0 0">Kitap başına ortalama ${Math.round(sum(y) / y.length)} sayfa.</p>${shelves(y)}${det(y)}</div>`;
+      h += `<div class="w"><h3>En çok okuduğunuz tür</h3><div class="row2"><div class="donut" style="background:conic-gradient(${stops})"></div><div><div class="big" style="font-size:1.8rem">${esc(gs[0][0])}</div>${hbars(gs.slice(0, 4), n => `hsl(${gHue(n)} 55% 52%)`)}</div></div></div>`;
+      h += `<div class="w"><h3>En çok okuduğunuz yazar</h3><div class="big" style="font-size:2rem">${esc(as[0][0])}</div>${hbars(as)}</div>`;
+      h += `<div class="w"><h3>Raflara göre dağılım</h3>${hbars(szs)}</div>`;
       h += `<div class="w"><h3>Okuma dilleri</h3>${hbars(counts(y, b => b.lang || "Belirtilmemiş"))}</div>`;
-      h += `<div class="w" style="--h:265"><h3>En uzun ve en kısa kitap</h3><p style="margin:0"><strong>${esc(long.title)}</strong><br><small>${long.pages} sayfa, ${esc(long.author)}</small></p><p><strong>${esc(short.title)}</strong><br><small>${short.pages} sayfa, ${esc(short.author)}</small></p>${(t => t ? `<p><strong>${esc(t.title)}</strong><br><small>en yüksek puan: ${+avg(t).toFixed(2)}</small></p>` : "")(y.filter(b => avg(b) !== null).sort((a, b) => avg(b) - avg(a))[0])}</div>`;
-      h += `<div class="w full" style="--h:190"><h3>Aylara göre kitap sayısı (en yoğun ay: ${mn(per.indexOf(pm))})</h3><div class="cols">${per.map((n, i) => `<div><b>${n || ""}</b><i style="--h:${pm ? n / pm * 90 : 0}px"></i>${mn(i)}</div>`).join("")}</div></div>`;
+      h += `<div class="w"><h3>En uzun ve en kısa kitap</h3><p style="margin:0"><strong>${esc(long.title)}</strong><br><small>${long.pages} sayfa, ${esc(long.author)}</small></p><p><strong>${esc(short.title)}</strong><br><small>${short.pages} sayfa, ${esc(short.author)}</small></p>${(t => t ? `<p><strong>${esc(t.title)}</strong><br><small>en yüksek puan: ${+avg(t).toFixed(2)}</small></p>` : "")(y.filter(b => avg(b) !== null).sort((a, b) => avg(b) - avg(a))[0])}</div>`;
+      h += `<div class="w full"><h3>Aylara göre kitap sayısı (en yoğun ay: ${mn(per.indexOf(pm))})</h3><div class="cols">${per.map((n, i) => `<div><b>${n || ""}</b><i style="--h:${pm ? n / pm * 90 : 0}px"></i>${mn(i)}</div>`).join("")}</div></div>`;
       h += "</div>";
     }
   }
