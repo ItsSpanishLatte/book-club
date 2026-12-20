@@ -55,6 +55,15 @@ nav button[aria-current=true]{color:var(--ink);border-color:var(--gold)}
 .hb{display:grid;grid-template-columns:110px 1fr 28px;gap:10px;align-items:center;margin:7px 0;font-size:.9rem}
 .hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hb i{height:12px;border-radius:6px;width:var(--w);background:var(--bc,var(--gold))}
+button.hb{width:100%;background:none;border:0;padding:4px 6px;border-radius:8px;text-align:left;transition:background .15s}
+button.hb:hover{background:#8882}
+button.hb[aria-pressed=true]{background:var(--panel);outline:2px solid var(--gold)}
+.glist{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0 14px}
+.w .glist{background:#0002;border-color:#0003}
+.glist h4{margin:0 0 6px;font-size:.95rem;color:var(--gold);display:flex;justify-content:space-between;align-items:center}
+.glist ul{margin:0;padding-left:18px}.glist li{margin:3px 0}
+.glink{background:none;border:0;padding:0;color:var(--ink);text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.glink:hover{text-decoration-color:var(--gold)}
 .cols{display:flex;gap:6px;align-items:flex-end;height:150px;margin:14px 0}
 .cols>*{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;background:none;border:0;padding:0;font-size:.7rem;color:var(--muted)}
 .cols i{width:100%;height:var(--h);min-height:3px;background:var(--line);border-radius:4px 4px 0 0}
@@ -159,7 +168,7 @@ const today = new Date().toISOString().slice(0, 10);
 const monthName = ym => new Date(ym + "-15").toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
 const sum = a => a.reduce((t, b) => t + (+b.pages || 0), 0);
 
-const st = { mode: (() => { try { return localStorage.getItem("bc_mode") === "cover" ? "cover" : "spine"; } catch { return "spine"; } })(), imgOpen: null, editOpen: null, imgMsg: "", anim: null, plan: today.slice(0, 7), pstart: null, sel: null, fin: null, del: null, view: "lib", size: "ALL", rsize: "XS", month: today.slice(0, 7), year: today.slice(0, 4), pick: null };
+const st = { mode: (() => { try { return localStorage.getItem("bc_mode") === "cover" ? "cover" : "spine"; } catch { return "spine"; } })(), imgOpen: null, editOpen: null, imgMsg: "", anim: null, plan: today.slice(0, 7), pstart: null, sel: null, fin: null, del: null, view: "lib", size: "ALL", rsize: "XS", month: today.slice(0, 7), year: today.slice(0, 4), pick: null, mg: null, yg: null };
 let books = [], db, col;
 const TABS = [["lib", "Kitaplık"], ["rnd", "Rastgele seç"], ["plan", "Aylık plan"], ["mon", "Aylık özet"], ["yr", "Yıl sonu özeti"]];
 const THEMES = [["pink", "Pastel pembe", "#e8a8be"], ["purple", "Pastel mor", "#c2a2f0"], ["yellow", "Pastel sarı", "#ebd07e"], ["blue", "Pastel mavi", "#96c3e8"], ["green", "Adaçayı yeşili", "#8eb596"]];
@@ -231,7 +240,13 @@ async function addUrl(id, slot) {
 const gHue = g => hue((g || "").toLowerCase());
 const mn = i => new Date(2000, i, 1).toLocaleDateString("tr-TR", { month: "short" });
 const counts = (l, k) => { const o = {}; l.forEach(b => { const x = (k(b) || "").trim(); if (x) o[x] = (o[x] || 0) + 1; }); return Object.entries(o).sort((p, q) => q[1] - p[1]); };
-const hbars = (e, col) => { const mx = Math.max(1, ...e.map(x => x[1])); return e.map(([n, c]) => `<div class="hb"><span>${esc(n)}</span><i style="--w:${c / mx * 100}%;--bc:${col ? col(n) : "var(--gold)"}"></i><b>${c}</b></div>`).join(""); };
+const hbars = (e, col, act, cur) => { const mx = Math.max(1, ...e.map(x => x[1])); return e.map(([n, c]) => act ? `<button type="button" class="hb" data-a="${act}" data-v="${attr(n)}" aria-pressed="${cur === n}"><span>${esc(n)}</span><i style="--w:${c / mx * 100}%;--bc:${col ? col(n) : "var(--gold)"}"></i><b>${c}</b></button>` : `<div class="hb"><span>${esc(n)}</span><i style="--w:${c / mx * 100}%;--bc:${col ? col(n) : "var(--gold)"}"></i><b>${c}</b></div>`).join(""); };
+const genreList = (list, g, act) => {
+  if (!g) return "";
+  const L = list.filter(b => gOf(b).includes(g));
+  if (!L.length) return "";
+  return `<div class="glist"><h4><span>${esc(g)} (${L.length})</span><button type="button" data-a="${act}" data-v="${attr(g)}" style="padding:1px 8px;font-size:.8rem" aria-label="Kapat">✕</button></h4><ul>${L.map(b => `<li><button type="button" class="glink" data-a="sel" data-v="${b.id}">${esc(b.title)}</button> <small class="muted">— ${esc(b.author)}${b.pages ? `, ${b.pages} sayfa` : ""}</small></li>`).join("")}</ul></div>`;
+};
 const spine = (b, n) => {
   const w = SPINE_W[sizeOf(b.pages)] || 30, h = 235;
   const on = st.sel === b.id || (st.view === "rnd" && st.pick && st.pick.id === b.id);
@@ -336,7 +351,9 @@ document.addEventListener("click", async e => {
   else if (a === "mode") { st.mode = v; try { localStorage.setItem("bc_mode", v); } catch {} }
   else if (a === "theme") { applyTheme(v, null); return; }
   else if (a === "tmode") { applyTheme(null, document.documentElement.dataset.mode === "dark" ? "light" : "dark"); return; }
-  else if (a === "pm") st.month = v;
+  else if (a === "pm") { st.month = v; st.mg = null; }
+  else if (a === "mg") st.mg = st.mg === v ? null : v;
+  else if (a === "yg") st.yg = st.yg === v ? null : v;
   else if (a === "plm") st.plan = v;
   else if (a === "padd") { await api.update(v, { plan: st.plan, planAt: Date.now() }); return; }
   else if (a === "prem") { await api.update(v, { plan: null, planAt: null }); return; }
@@ -368,7 +385,7 @@ document.addEventListener("change", e => {
   if (sl && e.target.type === "file") { const bk = books.find(x => x.id === e.target.dataset.id); if (bk && e.target.files[0]) setImgFile(bk, sl, e.target.files[0]); }
   if (e.target.id === "padd" && e.target.value) api.update(e.target.value, { plan: st.plan, planAt: Date.now() });
   if (e.target.id === "pstart") { st.pstart = e.target.value; render(); }
-  if (e.target.id === "ypick") { st.year = e.target.value; render(); }
+  if (e.target.id === "ypick") { st.year = e.target.value; st.yg = null; render(); }
   if (e.target.dataset && e.target.dataset.langedit) { api.update(e.target.dataset.langedit, { lang: e.target.value || null }); }
 });
 
@@ -470,7 +487,7 @@ function render() {
     if (!m.length) h += '<p class="muted">Bu ay için okunan kitap kaydı yok.</p>';
     else {
       h += `<div class="tiles"><div class="tile"><b>${m.length}</b>kitap</div><div class="tile"><b>${sum(m).toLocaleString("tr-TR")}</b>sayfa</div><div class="tile"><b>${Math.round(sum(m) / m.length)}</b>ortalama sayfa</div><div class="tile"><b style="font-size:1.2rem">${esc(au[0][0])}</b>en çok okunan yazar</div>${(r => r.length ? `<div class="tile"><b>${(r.reduce((a, c) => a + c, 0) / r.length).toFixed(2)}</b>ortalama puan</div>` : "")(m.map(avg).filter(x => x !== null))}</div>`;
-      h += `<h3>Türler</h3>${hbars(g, n => `hsl(${gHue(n)} 55% 52%)`)}<h3>Diller</h3>${hbars(counts(m, b => b.lang || "Belirtilmemiş"))}${shelves(m)}`;
+      h += `<h3>Türler</h3>${hbars(g, n => `hsl(${gHue(n)} 55% 52%)`, "mg", st.mg)}${genreList(m, st.mg, "mg")}<h3>Diller</h3>${hbars(counts(m, b => b.lang || "Belirtilmemiş"))}${shelves(m)}`;
     }
     h += "</div>" + sideDet() + "</div>";
   }
@@ -488,7 +505,7 @@ function render() {
       let acc = 0; const stops = gs.map(([n, c]) => { const a0 = acc; acc += c / gs.reduce((t, x) => t + x[1], 0) * 100; return `hsl(${gHue(n)} 55% 52%) ${a0}% ${acc}%`; }).join(",");
       h += '<div class="wrap">';
       h += `<div class="w full"><h3>${st.year} kulüp özeti</h3><div class="big">${y.length} kitap, ${sum(y).toLocaleString("tr-TR")} sayfa</div><p class="muted" style="margin:6px 0 0">Kitap başına ortalama ${Math.round(sum(y) / y.length)} sayfa.</p>${shelves(y)}${det(y)}</div>`;
-      h += `<div class="w"><h3>En çok okuduğunuz tür</h3><div class="row2"><div class="donut" style="background:conic-gradient(${stops})"></div><div><div class="big" style="font-size:1.8rem">${esc(gs[0][0])}</div>${hbars(gs.slice(0, 4), n => `hsl(${gHue(n)} 55% 52%)`)}</div></div></div>`;
+      h += `<div class="w"><h3>En çok okuduğunuz tür</h3><div class="row2"><div class="donut" style="background:conic-gradient(${stops})"></div><div><div class="big" style="font-size:1.8rem">${esc(gs[0][0])}</div>${hbars(gs, n => `hsl(${gHue(n)} 55% 52%)`, "yg", st.yg)}</div></div>${genreList(y, st.yg, "yg")}</div>`;
       h += `<div class="w"><h3>En çok okuduğunuz yazar</h3><div class="big" style="font-size:2rem">${esc(as[0][0])}</div>${hbars(as)}</div>`;
       h += `<div class="w"><h3>Raflara göre dağılım</h3>${hbars(szs)}</div>`;
       h += `<div class="w"><h3>Okuma dilleri</h3>${hbars(counts(y, b => b.lang || "Belirtilmemiş"))}</div>`;
