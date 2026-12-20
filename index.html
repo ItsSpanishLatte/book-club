@@ -45,7 +45,6 @@ nav button[aria-current=true]{color:var(--ink);border-color:var(--gold)}
 .spine{writing-mode:vertical-rl;height:var(--h);width:var(--w);flex:none;border:0;border-radius:3px 3px 0 0;padding:12px 0;color:#fff;font:600 .78rem/1 Figtree,sans-serif;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(90deg,#fff3,#0000 20%,#0000 78%,#0005),var(--c);transition:transform .15s}
 .spine:hover{transform:translateY(-6px)}
 .spine.sel,.spine.hot{transform:translateY(-16px);outline:2px solid var(--gold)}
-.spine.done{border-top:6px solid var(--gold)}
 .empty{padding:20px 0;color:var(--muted)}
 .detail{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:14px}
 .tag{display:inline-block;font-size:.75rem;font-weight:600;border:1px solid var(--gold);color:var(--gold);border-radius:4px;padding:0 6px;margin-right:6px}
@@ -92,7 +91,6 @@ nav button[aria-current=true]{color:var(--ink);border-color:var(--gold)}
 .gantt{margin:16px 0}.gr{position:relative;height:30px;background:var(--panel);border:1px solid var(--line);border-radius:6px;margin:5px 0}
 .gb{position:absolute;left:var(--l);width:var(--w);top:0;bottom:0;border-radius:6px;background:var(--c);font-size:.75rem;line-height:30px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gb.fin{border:2px solid var(--gold)}.ticks{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted)}
-.spine.now{border-top:6px solid var(--now)}
 .split2{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}
 .side{position:sticky;top:14px;margin-top:30px;max-height:calc(100vh - 28px);overflow:auto}
 .side .detail{flex-direction:column;align-items:stretch;margin-top:0;padding-top:40px}
@@ -110,8 +108,6 @@ nav .seg button[aria-pressed=true]{background:var(--gold);color:#1a1419;border-c
 .cov b{font:400 1rem/1.15 "Young Serif",Georgia,serif}.cov small{color:#fffc;font-size:.7rem}
 .cov:hover{transform:translateY(-6px)}
 .cov.sel,.cov.hot{transform:translateY(-14px);outline:2px solid var(--gold)}
-.cov.done{box-shadow:inset 0 6px 0 var(--gold),4px 0 0 #e9e1cd,5px 0 0 #bfb59a,9px 10px 16px -4px #000a}
-.cov.now{box-shadow:inset 0 6px 0 var(--now),4px 0 0 #e9e1cd,5px 0 0 #bfb59a,9px 10px 16px -4px #000a}
 .cov .no{position:absolute;top:8px;left:8px;z-index:1;background:#000b;border-radius:99px;font:600 .75rem/1 Figtree,sans-serif;font-style:normal;padding:4px 7px}
 @media(max-width:800px){.split{grid-template-columns:1fr}}
 @media(max-width:700px){#addForm{grid-template-columns:1fr 1fr}#addForm button{grid-column:span 2}h1{font-size:2.1rem}}
@@ -434,8 +430,8 @@ function render() {
     const T = f(tbr), N = f(books.filter(b => b.status === "reading")), R = byDate(f(read)).reverse();
     h += '<div class="split2"><div class="mainc"><div style="margin-top:22px">' + chipRow([["ALL", `Hepsi (${books.length})`], ...SIZES.map(s => [s[0], `${s[0]} (${books.filter(b => sizeOf(b.pages) === s[0]).length})`])], st.size, "size") + "</div>";
     h += `<h2>Okunacaklar</h2><p class="muted" style="margin:0">${st.size === "ALL" ? "Tüm raflar" : st.size + " rafı"}: ${T.length} kitap. ${st.mode === "cover" ? "Kapak görseli eklenmemişse örnek kapak görünür." : "Kalın kitap uzun, renk türü gösterir."}</p>${shelves(T)}`;
-    h += `<h2>Şu an okunuyor</h2><p class="muted" style="margin:0">${N.length} kitap. Mavi şeritli olanlar. Planı onaylayınca buraya geçer.</p>${shelves(N)}`;
-    h += `<h2>Okunanlar</h2><p class="muted" style="margin:0">${R.length} kitap. Altın şeritli olanlar bitti.</p>${shelves(R)}`;
+    h += `<h2>Şu an okunuyor</h2><p class="muted" style="margin:0">${N.length} kitap. Planı onaylayınca buraya geçer.</p>${shelves(N)}`;
+    h += `<h2>Okunanlar</h2><p class="muted" style="margin:0">${R.length} kitap.</p>${shelves(R)}`;
     h += "</div>" + sideDet() + "</div>";
   }
 
