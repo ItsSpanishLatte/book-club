@@ -269,7 +269,7 @@ const cover = (b, n) => {
   return `<button${dAttr(b)} class="cov${b.status === "read" ? " done" : b.status === "reading" ? " now" : ""}${on ? " sel" : ""}" data-a="sel" data-v="${b.id}" title="${esc(b.title)} - ${esc(b.author)}" style="--c:hsl(${gHue(b.genre)} 38% ${30 + hue(b.title) % 8}%)${u ? `;background-image:${u}` : ""}">${n ? `<i class="no">${n}</i>` : ""}${u ? "" : `<span><b>${esc(b.title)}</b><small>${esc(b.author)}</small></span>`}</button>`;
 };
 const shelves = (list, num) => {
-  const cv = st.mode === "cover"; let h = ""; const per = Math.ceil(list.length / Math.ceil(list.length / (cv ? 5 : 15)));
+  const cv = st.mode === "cover"; let h = ""; const per = Math.ceil(list.length / Math.ceil(list.length / (cv ? 5 : 20)));
   for (let i = 0; i < list.length; i += per) h += `<div class="shelf${cv ? " cv" : ""}">${list.slice(i, i + per).map((b, j) => (cv ? cover : spine)(b, num ? i + j + 1 : 0)).join("")}</div>`;
   return h || '<div class="shelf"><span class="empty">Bu rafta kitap yok.</span></div>';5
 };
