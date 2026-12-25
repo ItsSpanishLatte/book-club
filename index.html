@@ -44,6 +44,11 @@ nav button[aria-current=true]{color:var(--ink);border-color:var(--gold)}
 .shelf{display:flex;align-items:flex-end;gap:4px;padding:22px 16px 0;margin-top:8px;min-height:90px;overflow-x:auto;border-bottom:16px solid var(--shelf);border-radius:3px;box-shadow:0 10px 16px -8px #0009,inset 0 -6px 0 #0004}
 .spine{writing-mode:vertical-rl;height:var(--h);width:var(--w);flex:none;border:0;border-radius:3px 3px 0 0;padding:12px 0;color:#fff;font:600 .78rem/1 Figtree,sans-serif;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(90deg,#fff3,#0000 20%,#0000 78%,#0005),var(--c);transition:transform .15s}
 .spine:hover{transform:translateY(-6px)}
+.sortbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+.sortbar select{padding:5px 10px;font-size:.88rem;border-radius:99px}
+.spine[draggable=true],.cov[draggable=true]{cursor:grab}
+.dragging{opacity:.45}
+.drag-over{outline:3px dashed var(--gold)!important;outline-offset:2px}
 .spine.sel,.spine.hot{transform:translateY(-16px);outline:2px solid var(--gold)}
 .empty{padding:20px 0;color:var(--muted)}
 .detail{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:14px}
@@ -168,7 +173,7 @@ const today = new Date().toISOString().slice(0, 10);
 const monthName = ym => new Date(ym + "-15").toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
 const sum = a => a.reduce((t, b) => t + (+b.pages || 0), 0);
 
-const st = { mode: (() => { try { return localStorage.getItem("bc_mode") === "cover" ? "cover" : "spine"; } catch { return "spine"; } })(), imgOpen: null, editOpen: null, imgMsg: "", anim: null, plan: today.slice(0, 7), pstart: null, sel: null, fin: null, del: null, view: "lib", size: "ALL", rsize: "XS", month: today.slice(0, 7), year: today.slice(0, 4), pick: null, mg: null, yg: null };
+const st = { mode: (() => { try { return localStorage.getItem("bc_mode") === "cover" ? "cover" : "spine"; } catch { return "spine"; } })(), imgOpen: null, editOpen: null, imgMsg: "", anim: null, plan: today.slice(0, 7), pstart: null, sel: null, fin: null, del: null, view: "lib", size: "ALL", rsize: "XS", month: today.slice(0, 7), year: today.slice(0, 4), pick: null, mg: null, yg: null, sort: (() => { try { return localStorage.getItem("bc_sort") || "default"; } catch { return "default"; } })() };
 let books = [], db, col;
 const TABS = [["lib", "Kitaplık"], ["rnd", "Rastgele seç"], ["plan", "Aylık plan"], ["mon", "Aylık özet"], ["yr", "Yıl sonu özeti"]];
 const THEMES = [["pink", "Pastel pembe", "#e8a8be"], ["purple", "Pastel mor", "#c2a2f0"], ["yellow", "Pastel sarı", "#ebd07e"], ["blue", "Pastel mavi", "#96c3e8"], ["green", "Adaçayı yeşili", "#8eb596"]];
@@ -247,14 +252,21 @@ const genreList = (list, g, act) => {
   if (!L.length) return "";
   return `<div class="glist"><h4><span>${esc(g)} (${L.length})</span><button type="button" data-a="${act}" data-v="${attr(g)}" style="padding:1px 8px;font-size:.8rem" aria-label="Kapat">✕</button></h4><ul>${L.map(b => `<li><button type="button" class="glink" data-a="sel" data-v="${b.id}">${esc(b.title)}</button> <small class="muted">— ${esc(b.author)}${b.pages ? `, ${b.pages} sayfa` : ""}</small></li>`).join("")}</ul></div>`;
 };
+const sortBooks = l => {
+  if (st.sort === "title") return [...l].sort((a, b) => (a.title || "").localeCompare(b.title || "", "tr-TR"));
+  if (st.sort === "author") return [...l].sort((a, b) => (a.author || "").localeCompare(b.author || "", "tr-TR") || (a.title || "").localeCompare(b.title || "", "tr-TR"));
+  if (st.sort === "manual") return [...l].sort((a, b) => (a.order ?? 1e9) - (b.order ?? 1e9));
+  return l;
+};
+const dAttr = b => st.view === "lib" && st.sort === "manual" ? ` draggable="true" data-bid="${b.id}" data-status="${b.status}"` : "";
 const spine = (b, n) => {
   const w = SPINE_W[sizeOf(b.pages)] || 30, h = 235;
   const on = st.sel === b.id || (st.view === "rnd" && st.pick && st.pick.id === b.id);
-  return `<button class="spine${b.status === "read" ? " done" : b.status === "reading" ? " now" : ""}${on ? " sel" : ""}" data-a="sel" data-v="${b.id}" title="${esc(b.title)} - ${esc(b.author)}" style="--h:${h}px;--w:${w}px;--c:hsl(${gHue(b.genre)} 38% ${30 + hue(b.title) % 8}%)${cssUrl(b.img && b.img.spine) ? `;background:linear-gradient(90deg,#fff3,#0000 20%,#0000 78%,#0005),${cssUrl(b.img.spine)} center/cover;color:transparent` : ""}">${n ? n + ". " : ""}${esc(b.title)}</button>`;
+  return `<button${dAttr(b)} class="spine${b.status === "read" ? " done" : b.status === "reading" ? " now" : ""}${on ? " sel" : ""}" data-a="sel" data-v="${b.id}" title="${esc(b.title)} - ${esc(b.author)}" style="--h:${h}px;--w:${w}px;--c:hsl(${gHue(b.genre)} 38% ${30 + hue(b.title) % 8}%)${cssUrl(b.img && b.img.spine) ? `;background:linear-gradient(90deg,#fff3,#0000 20%,#0000 78%,#0005),${cssUrl(b.img.spine)} center/cover;color:transparent` : ""}">${n ? n + ". " : ""}${esc(b.title)}</button>`;
 };
 const cover = (b, n) => {
   const on = st.sel === b.id || (st.view === "rnd" && st.pick && st.pick.id === b.id), u = cssUrl(b.img && b.img.front);
-  return `<button class="cov${b.status === "read" ? " done" : b.status === "reading" ? " now" : ""}${on ? " sel" : ""}" data-a="sel" data-v="${b.id}" title="${esc(b.title)} - ${esc(b.author)}" style="--c:hsl(${gHue(b.genre)} 38% ${30 + hue(b.title) % 8}%)${u ? `;background-image:${u}` : ""}">${n ? `<i class="no">${n}</i>` : ""}${u ? "" : `<span><b>${esc(b.title)}</b><small>${esc(b.author)}</small></span>`}</button>`;
+  return `<button${dAttr(b)} class="cov${b.status === "read" ? " done" : b.status === "reading" ? " now" : ""}${on ? " sel" : ""}" data-a="sel" data-v="${b.id}" title="${esc(b.title)} - ${esc(b.author)}" style="--c:hsl(${gHue(b.genre)} 38% ${30 + hue(b.title) % 8}%)${u ? `;background-image:${u}` : ""}">${n ? `<i class="no">${n}</i>` : ""}${u ? "" : `<span><b>${esc(b.title)}</b><small>${esc(b.author)}</small></span>`}</button>`;
 };
 const shelves = (list, num) => {
   const cv = st.mode === "cover"; let h = ""; const per = Math.ceil(list.length / Math.ceil(list.length / (cv ? 5 : 10)));
@@ -380,6 +392,7 @@ document.addEventListener("click", async e => {
   render();
 });
 document.addEventListener("change", e => {
+  if (e.target.id === "sortPick") { st.sort = e.target.value; try { localStorage.setItem("bc_sort", st.sort); } catch {} render(); }
   if (e.target.dataset && e.target.dataset.sdedit) { api.update(e.target.dataset.sdedit, { startedAt: e.target.value || null }); }
   const sl = e.target.dataset && e.target.dataset.slot;
   if (sl && e.target.type === "file") { const bk = books.find(x => x.id === e.target.dataset.id); if (bk && e.target.files[0]) setImgFile(bk, sl, e.target.files[0]); }
@@ -404,6 +417,49 @@ document.addEventListener("drop", e => {
   const t = slotOf(e.target); if (!t || !t.b) return;
   e.preventDefault(); const f = [...e.dataTransfer.files].find(x => x.type.startsWith("image/"));
   if (f) setImgFile(t.b, t.slot, f); else say("Bırakılan şey bir görsel dosyası değil. Görseli önce kaydedip öyle sürükle.");
+});
+let dragBook = null;
+document.addEventListener("dragstart", e => {
+  const el = e.target.closest && e.target.closest("[data-bid]");
+  if (!el || st.sort !== "manual") return;
+  dragBook = { id: el.dataset.bid, status: el.dataset.status };
+  el.classList.add("dragging");
+  e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", el.dataset.bid);
+});
+document.addEventListener("dragover", e => {
+  if (!dragBook) return;
+  const el = e.target.closest && e.target.closest("[data-bid]");
+  if (el && el.dataset.status === dragBook.status && el.dataset.bid !== dragBook.id) {
+    e.preventDefault();
+    document.querySelectorAll(".drag-over").forEach(x => x.classList.remove("drag-over"));
+    el.classList.add("drag-over");
+  }
+});
+document.addEventListener("dragleave", e => {
+  const el = e.target.closest && e.target.closest("[data-bid]");
+  if (el) el.classList.remove("drag-over");
+});
+document.addEventListener("drop", async e => {
+  if (!dragBook) return;
+  const el = e.target.closest && e.target.closest("[data-bid]");
+  document.querySelectorAll(".drag-over,.dragging").forEach(x => x.classList.remove("drag-over", "dragging"));
+  if (!el || el.dataset.status !== dragBook.status || el.dataset.bid === dragBook.id) { dragBook = null; return; }
+  e.preventDefault();
+  const group = sortBooks(books.filter(b => b.status === dragBook.status));
+  const from = group.findIndex(b => b.id === dragBook.id);
+  const to = group.findIndex(b => b.id === el.dataset.bid);
+  if (from < 0 || to < 0) { dragBook = null; return; }
+  const [moved] = group.splice(from, 1);
+  group.splice(to, 0, moved);
+  group.forEach((b, i) => { b.order = i; });
+  dragBook = null;
+  render();
+  await Promise.all(group.map((b, i) => api.update(b.id, { order: i })));
+});
+document.addEventListener("dragend", () => {
+  dragBook = null;
+  document.querySelectorAll(".drag-over,.dragging").forEach(x => x.classList.remove("drag-over", "dragging"));
 });
 let drag = null;
 document.addEventListener("pointerdown", e => {
@@ -444,8 +500,9 @@ function render() {
 
   if (st.view === "lib") {
     const f = l => l.filter(b => st.size === "ALL" || sizeOf(b.pages) === st.size);
-    const T = f(tbr), N = f(books.filter(b => b.status === "reading")), R = byDate(f(read)).reverse();
-    h += '<div class="split2"><div class="mainc"><div style="margin-top:22px">' + chipRow([["ALL", `Hepsi (${books.length})`], ...SIZES.map(s => [s[0], `${s[0]} (${books.filter(b => sizeOf(b.pages) === s[0]).length})`])], st.size, "size") + "</div>";
+    const T = sortBooks(f(tbr)), N = sortBooks(f(books.filter(b => b.status === "reading"))), R = sortBooks(st.sort === "default" ? byDate(f(read)).reverse() : f(read));
+    h += '<div class="split2"><div class="mainc"><div class="sortbar"><div>' + chipRow([["ALL", `Hepsi (${books.length})`], ...SIZES.map(s => [s[0], `${s[0]} (${books.filter(b => sizeOf(b.pages) === s[0]).length})`])], st.size, "size") + `</div><select id="sortPick" aria-label="Sıralama"><option value="default"${st.sort === "default" ? " selected" : ""}>Varsayılan sıra</option><option value="title"${st.sort === "title" ? " selected" : ""}>Kitap adı (A-Z)</option><option value="author"${st.sort === "author" ? " selected" : ""}>Yazar (A-Z)</option><option value="manual"${st.sort === "manual" ? " selected" : ""}>Özel sıra (sürükle-bırak)</option></select></div>`;
+    if (st.sort === "manual") h += '<p class="muted" style="margin:6px 0 0"><small>Kitapları aynı raf içinde sürükleyip bırakarak sırasını değiştirebilirsin.</small></p>';
     h += `<h2>Okunacaklar</h2><p class="muted" style="margin:0">${st.size === "ALL" ? "Tüm raflar" : st.size + " rafı"}: ${T.length} kitap. ${st.mode === "cover" ? "Kapak görseli eklenmemişse örnek kapak görünür." : "Kalın kitap uzun, renk türü gösterir."}</p>${shelves(T)}`;
     h += `<h2>Şu an okunuyor</h2><p class="muted" style="margin:0">${N.length} kitap. Planı onaylayınca buraya geçer.</p>${shelves(N)}`;
     h += `<h2>Okunanlar</h2><p class="muted" style="margin:0">${R.length} kitap.</p>${shelves(R)}`;
