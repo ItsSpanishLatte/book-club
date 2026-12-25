@@ -117,7 +117,7 @@ nav.tabs button[aria-current=true]{color:var(--ink);border-color:var(--gold)}
   background:var(--panel);
   border:1px solid var(--line);
   border-radius:20px;
-  padding:18px 16px 20px;
+  padding:14px 16px 16px;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -141,20 +141,21 @@ nav.tabs button[aria-current=true]{color:var(--ink);border-color:var(--gold)}
   position:relative;
   width:100%;
   max-width:380px;
-  min-height:420px;
+  min-height:462px;
   perspective:1050px;
   touch-action:none;
   user-select:none;
   display:flex;
-  align-items:center;
+  align-items:flex-start;
   justify-content:center;
-  padding:22px 18px 26px;
+  padding:8px 18px 16px;
 }
 
 .wire-frame{
   position:relative;
   width:296px;
-  padding:16px 14px 12px;
+  height:446px;
+  padding:14px 14px 18px;
   display:flex;
   flex-direction:column;
   align-items:stretch;
@@ -304,7 +305,7 @@ nav.tabs button[aria-current=true]{color:var(--ink);border-color:var(--gold)}
 
 /* Active / selected DVD opens up so the FRONT COVER (facing UP) is clearly revealed! */
 .dvd-slot.is-active{
-  margin:8px 0 6px;
+  margin:0 0 6px;
   z-index:20;
 }
 .dvd-slot.is-active .dvd-top-face{
@@ -969,13 +970,16 @@ function avgRating(m){
 function stepRack(delta){
   const list = getFiltered();
   if (!list.length) return;
-  const next = Math.max(0, Math.min(list.length - 1, st.activeIdx + delta));
-  if (next !== st.activeIdx) {
+  const len = list.length;
+  const next = (st.activeIdx + delta + len) % len;
+  if (next !== st.activeIdx || len === 1) {
     st.activeIdx = next;
     st.selId = list[next].id;
     st.editing = false;
     playFlipSound(delta > 0 ? 1.06 : 0.92);
     render();
+    const el = $(`.dvd-slot[data-idx="${next}"]`);
+    if (el) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 }
 
@@ -1140,7 +1144,15 @@ function renderRack(list){
   const active = list[st.activeIdx];
   st.selId = active.id;
 
-  const slotsHtml = list.map((m, i) => {
+  const total = list.length;
+  const VISIBLE = Math.min(6, total);
+  const above = 0;
+  const order = [];
+  for (let k = 0; k < VISIBLE; k++) {
+    const idx = (st.activeIdx - above + k + total * 4) % total;
+    order.push({ m: list[idx], i: idx });
+  }
+  const slotsHtml = order.map(({ m, i }) => {
     const isAct = i === st.activeIdx;
     const c = hashColor(m.title);
     const spineSrc = m.img?.spine || "";
@@ -1180,11 +1192,11 @@ function renderRack(list){
           </div>
         </div>
         <div class="rack-controls">
-          <button type="button" class="rack-btn" id="prevBtn" ${st.activeIdx <= 0 || st.picking ? "disabled" : ""}>▲ Önceki</button>
+          <button type="button" class="rack-btn" id="prevBtn" ${list.length < 2 || st.picking ? "disabled" : ""}>▲ Önceki</button>
           <button type="button" class="primary" id="rackSpinBtn" ${list.length < 1 || st.picking ? "disabled" : ""} style="border-radius:99px;padding:8px 18px;font-size:.9rem">${st.picking ? "Dönüyor…" : "🎲 Rastgele seç"}</button>
-          <button type="button" class="rack-btn" id="nextBtn" ${st.activeIdx >= list.length - 1 || st.picking ? "disabled" : ""}>▼ Sonraki</button>
+          <button type="button" class="rack-btn" id="nextBtn" ${list.length < 2 || st.picking ? "disabled" : ""}>▼ Sonraki</button>
         </div>
-        <div class="rack-hint">Sırtlara tıkla; yanda 3D DVD kutusunu sürükleyip çevir</div>
+        <div class="rack-hint">Kaydırarak tüm filmler arasında sonsuz dön · tıklayınca 3D açılır</div>
       </div>
       ${st.showDetail ? `<div>${detailCardHtml(active)}</div>` : ""}
     </div>
