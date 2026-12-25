@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Film Kulübü · DVD Rafı</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💿</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#efe0e6;--glow:#f9edf2;--panel:#f6eaef;--line:#d9bec9;--ink:#3b242f;--muted:#7a5968;--gold:#e3a1b9;--now:#8fb8cf;--rack:#b894a3;--rack-dark:#8d6c7a;--case-edge:#dfd5da;color-scheme:light}
+:root[data-theme=purple]{--bg:#e7e1f0;--glow:#f3effa;--panel:#f0ebf7;--line:#cbc0de;--ink:#2d2240;--muted:#685b80;--gold:#b99ae6;--now:#d99fc2;--rack:#9e90b8;--rack-dark:#766892;--case-edge:#d8d2e2}
+:root[data-theme=yellow]{--bg:#efe8d3;--glow:#f9f3e3;--panel:#f6f0de;--line:#d8ccb0;--ink:#3a311b;--muted:#786d52;--gold:#e6c46c;--now:#8fb8cf;--rack:#b5a682;--rack-dark:#8c7f5f;--case-edge:#dfd8c5}
+:root[data-theme=blue]{--bg:#dce6ee;--glow:#eaf2f8;--panel:#e8f0f6;--line:#baccd9;--ink:#1d2e3d;--muted:#526b80;--gold:#89b8de;--now:#d99fb8;--rack:#8aa0b3;--rack-dark:#667d91;--case-edge:#cfdae3}
+:root[data-theme=green]{--bg:#dbe6dc;--glow:#eef4ee;--panel:#e7efe7;--line:#b8cbb9;--ink:#263529;--muted:#556b58;--gold:#8eb596;--now:#89b4c9;--rack:#8da38f;--rack-dark:#667c68;--case-edge:#cdd9ce}
+
+:root[data-mode=dark]{--bg:#1f151b;--glow:#3d2433;--panel:#2b1d26;--line:#452e3c;--ink:#f8ecf2;--muted:#b89aa9;--gold:#f2adc5;--now:#b8e0f5;--rack:#4a2d3b;--rack-dark:#2f1a24;--case-edge:#3a2732;color-scheme:dark}
+:root[data-mode=dark][data-theme=purple]{--bg:#191524;--glow:#312647;--panel:#241e33;--line:#3b3252;--ink:#f1ecfa;--muted:#a99ec2;--gold:#c9a8f5;--now:#f2b6d8;--rack:#382d52;--rack-dark:#231b36;--case-edge:#2e2644}
+:root[data-mode=dark][data-theme=yellow]{--bg:#1d1a12;--glow:#3b331d;--panel:#282419;--line:#423b29;--ink:#f7f2e4;--muted:#b8ae92;--gold:#f3d786;--now:#a9d6f0;--rack:#4a3f26;--rack-dark:#302816;--case-edge:#3a3220}
+:root[data-mode=dark][data-theme=blue]{--bg:#121b24;--glow:#20364a;--panel:#1a2733;--line:#2d4254;--ink:#eaf3fa;--muted:#92adc2;--gold:#9ecdf2;--now:#f2b8cf;--rack:#2a3f52;--rack-dark:#1b2a38;--case-edge:#253747}
+:root[data-mode=dark][data-theme=green]{--bg:#141e17;--glow:#223829;--panel:#1c2920;--line:#304536;--ink:#eaf4ec;--muted:#96b09b;--gold:#9ec9a6;--now:#9ecde0;--rack:#2e4234;--rack-dark:#1d2b21;--case-edge:#26372b}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  background:radial-gradient(920px 420px at 50% -100px,var(--glow),#0000),var(--bg);
+  color:var(--ink);
+  font:400 16px/1.5 Figtree,system-ui,-apple-system,sans-serif;
+}
+main{max-width:1160px;margin:0 auto;padding:28px 18px 80px}
+h1,h2,h3,.serif{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0}
+h1{font-size:2.5rem;line-height:1.05}
+h2{font-size:1.35rem;margin:24px 0 8px}
+h3{font-size:1.15rem}
+.muted,small{color:var(--muted)}
+a{color:inherit}
+
+/* Header */
+.head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.brand-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.back-link{
+  display:inline-flex;align-items:center;gap:6px;
+  text-decoration:none;font-size:.88rem;font-weight:600;
+  padding:7px 14px;border-radius:99px;
+  background:var(--panel);border:1px solid var(--line);color:var(--ink);
+  transition:transform .15s,border-color .15s;
+}
+.back-link:hover{border-color:var(--gold);transform:translateX(-2px)}
+.themes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sw{width:24px;height:24px;padding:0;border-radius:99px;border:2px solid var(--line);background:var(--sc);cursor:pointer}
+.sw[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.pill-btn{padding:6px 12px;border-radius:99px;font-size:.82rem;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-family:inherit}
+.pill-btn:hover{border-color:var(--gold)}
+.pill-btn[aria-pressed=true]{background:var(--gold);color:#1a1419;border-color:var(--gold);font-weight:600}
+
+/* Controls */
+input,select,textarea,button{font:inherit;color:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-width:0}
+button{cursor:pointer}
+button:disabled{opacity:.42;cursor:not-allowed}
+.primary{background:var(--gold);color:#1a1419;border-color:var(--gold);font-weight:600}
+.primary:hover:not(:disabled){filter:brightness(1.04)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* Nav & Toolbar */
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:18px 0 14px;border-bottom:1px solid var(--line)}
+nav.tabs button{background:none;border:0;border-bottom:3px solid #0000;border-radius:0;padding:10px 16px;color:var(--muted);font-weight:600}
+nav.tabs button[aria-current=true]{color:var(--ink);border-color:var(--gold)}
+
+.notice{
+  display:none;margin:10px 0 14px;padding:10px 14px;
+  border-radius:10px;background:var(--panel);border-left:4px solid var(--gold);
+  font-size:.9rem;
+}
+.notice.show{display:block}
+
+/* Add Form */
+.add-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:14px;margin-bottom:16px;
+}
+.add-card summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center;justify-content:space-between}
+.add-card summary::-webkit-details-marker{display:none}
+#addForm{
+  display:grid;grid-template-columns:2fr 1.4fr 84px 86px 1.2fr 110px 1fr auto;
+  gap:8px;margin-top:12px;
+}
+.form-row-2{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+
+/* Filter bar */
+.toolbar{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border-radius:99px;padding:5px 13px;font-size:.86rem}
+.chip[aria-pressed=true]{background:var(--gold);color:#1a1419;border-color:var(--gold);font-weight:600}
+.filters-right{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filters-right input{padding:6px 10px;font-size:.9rem;width:180px}
+.filters-right select{padding:6px 10px;font-size:.9rem}
+
+/* DVD Flip Rack Layout */
+.rack-layout{
+  display:grid;
+  grid-template-columns:minmax(310px, 430px) 1fr;
+  gap:22px;
+  align-items:start;
+  margin-top:8px;
+}
+
+.rack-stage{
+  position:relative;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:18px 16px 20px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  box-shadow:0 12px 30px -18px #0006;
+  overflow:hidden;
+}
+.rack-lamp{
+  width:72px;height:6px;border-radius:99px;
+  background:var(--gold);
+  box-shadow:0 0 22px 6px var(--gold);
+  opacity:.55;
+  margin-bottom:10px;
+}
+.rack-counter{
+  font-size:.82rem;font-weight:600;color:var(--muted);
+  margin-bottom:6px;letter-spacing:.03em;
+}
+
+/* 3D Vertical Rolodex / Flip Tower */
+.dvd-viewport{
+  position:relative;
+  width:100%;
+  max-width:340px;
+  height:470px;
+  perspective:1350px;
+  touch-action:none;
+  user-select:none;
+  cursor:grab;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.dvd-viewport:active{cursor:grabbing}
+
+/* Side rails of the tower rack */
+.rack-rail{
+  position:absolute;
+  top:18px;bottom:18px;
+  width:12px;
+  background:linear-gradient(90deg,var(--rack-dark),var(--rack),var(--rack-dark));
+  border-radius:6px;
+  z-index:1;
+  box-shadow:inset 0 2px 6px #0004;
+}
+.rack-rail.left{left:8px}
+.rack-rail.right{right:8px}
+.rack-base{
+  position:absolute;
+  bottom:8px;left:4px;right:4px;height:14px;
+  background:linear-gradient(180deg,var(--rack),var(--rack-dark));
+  border-radius:6px;
+  z-index:0;
+  box-shadow:0 8px 16px -4px #0007;
+}
+.rack-pivot-axis{
+  position:absolute;
+  left:14px;right:14px;top:50%;
+  height:4px;margin-top:-2px;
+  background:linear-gradient(90deg,var(--rack-dark),#ffffff33,var(--rack-dark));
+  border-radius:99px;
+  z-index:0;
+  opacity:.55;
+}
+
+.dvd-stack{
+  position:relative;
+  width:248px;
+  height:220px;
+  transform-style:preserve-3d;
+  z-index:2;
+}
+
+/* Each DVD card in the flip rack hinges at its BOTTOM edge for upper flip stack
+   and sits in the lower half showing front cover cleanly */
+.dvd-card{
+  position:absolute;
+  left:0;
+  width:248px;
+  height:186px;
+  transform-style:preserve-3d;
+  transition:transform .52s cubic-bezier(.22,.82,.28,1), opacity .35s ease, box-shadow .35s ease;
+  cursor:pointer;
+}
+
+/* Top flipped stack: hinges around bottom edge (faces upward/forward showing BACK cover) */
+.dvd-card.pos-top{
+  top:-176px;
+  transform-origin:50% 100%;
+  z-index:calc(50 - var(--dist));
+  transform:translate3d(0, calc(var(--dist) * -6px), calc(var(--dist) * -14px)) rotateX(calc(-16deg - var(--dist) * 4deg)) scale(calc(1 - var(--dist) * 0.03));
+  opacity:calc(1 - var(--dist) * 0.16);
+}
+/* Active / currently facing front cover card (bottom foreground slot) */
+.dvd-card.pos-active{
+  top:14px;
+  transform-origin:50% 0%;
+  z-index:80;
+  transform:translate3d(0, 0px, 28px) rotateX(0deg) scale(1);
+  opacity:1;
+}
+/* Cards queued directly underneath the active card (bottom stack) */
+.dvd-card.pos-bottom{
+  top:14px;
+  transform-origin:50% 0%;
+  z-index:calc(60 - var(--dist));
+  transform:translate3d(0, calc(var(--dist) * 7px), calc(20px - var(--dist) * 18px)) rotateX(calc(var(--dist) * 3deg)) scale(calc(1 - var(--dist) * 0.035));
+  opacity:calc(1 - var(--dist) * 0.18);
+}
+.dvd-card.pos-hidden{
+  top:14px;
+  opacity:0;
+  pointer-events:none;
+  transform:translate3d(0, 30px, -120px) scale(.85);
+}
+
+/* DVD Case physical frame */
+.dvd-face{
+  position:absolute;
+  inset:0;
+  border-radius:10px;
+  overflow:hidden;
+  border:2px solid var(--case-edge);
+  background:var(--c, #7a5968) center/cover no-repeat;
+  box-shadow:0 10px 24px -10px #0008, inset 0 1px 0 #ffffff55;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding:14px;
+  color:#fff;
+  backface-visibility:hidden;
+}
+.dvd-face::before{
+  content:"";
+  position:absolute;inset:0;
+  background:linear-gradient(125deg,#ffffff28 0%,#ffffff00 38%,#00000000 60%,#00000044 100%);
+  pointer-events:none;
+}
+.dvd-face.has-img::after{
+  content:"";
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,#0000 50%,#000b 100%);
+  pointer-events:none;
+}
+.dvd-case-top{
+  position:absolute;top:0;left:0;right:0;height:14px;
+  background:linear-gradient(90deg,#1a1419cc,#2f252dcc,#1a1419cc);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.58rem;letter-spacing:.18em;font-weight:700;color:#fffc;
+  text-transform:uppercase;
+  z-index:2;
+}
+.dvd-meta-overlay{position:relative;z-index:2;text-shadow:0 1px 6px #000b}
+.dvd-meta-overlay .t{font-family:"Young Serif",Georgia,serif;font-size:1.12rem;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dvd-meta-overlay .s{font-size:.78rem;opacity:.88;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dvd-back-badge{
+  position:absolute;top:20px;right:10px;z-index:2;
+  font-size:.66rem;font-weight:700;letter-spacing:.06em;
+  background:#0007;color:#fff;border-radius:99px;padding:2px 8px;
+}
+
+.dvd-card.pos-active .dvd-face{
+  border-color:var(--gold);
+  box-shadow:0 16px 32px -12px #0009, 0 0 0 1px var(--gold);
+}
+
+/* Flip Controls */
+.rack-controls{
+  display:flex;gap:10px;align-items:center;justify-content:center;
+  margin-top:12px;flex-wrap:wrap;
+}
+.rack-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 16px;border-radius:99px;font-weight:600;font-size:.9rem;
+  background:var(--bg);border:1px solid var(--line);
+  transition:transform .12s,border-color .15s;
+}
+.rack-btn:hover:not(:disabled){border-color:var(--gold);transform:translateY(-1px)}
+.rack-hint{font-size:.78rem;color:var(--muted);margin-top:8px;text-align:center}
+
+/* Detail Panel */
+.detail-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:22px;
+  box-shadow:0 12px 30px -20px #0005;
+}
+.detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.detail-title{font-size:1.95rem;line-height:1.12}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.tag{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:.78rem;font-weight:600;
+  border:1px solid var(--line);background:var(--bg);
+  border-radius:99px;padding:3px 10px;
+}
+.tag.accent{border-color:var(--gold);color:var(--ink)}
+.detail-notes{
+  background:var(--bg);border-radius:10px;padding:10px 12px;
+  font-size:.92rem;margin:10px 0 14px;white-space:pre-wrap;
+}
+.ratings-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.rate-box{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px;
+  font-size:.88rem;
+}
+.rate-box select{padding:3px 6px;border-radius:6px;background:var(--panel)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.link-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:9px 14px;border-radius:8px;text-decoration:none;
+  background:var(--bg);border:1px solid var(--line);font-weight:600;font-size:.9rem;
+}
+.link-btn:hover{border-color:var(--gold)}
+
+/* Cover image slots */
+.slots{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.slots h3{font-size:1rem;margin-bottom:8px}
+.slot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.slot strong{width:92px;font-size:.86rem}
+.slot input[type=url]{flex:1;min-width:160px;padding:6px 10px;font-size:.88rem}
+.slot input[type=file]{max-width:190px;font-size:.8rem;padding:4px}
+
+/* Edit form inside detail */
+.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.edit-grid .full{grid-column:1/-1}
+.edit-grid label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--muted)}
+.edit-grid input,.edit-grid select,.edit-grid textarea{color:var(--ink)}
+
+/* Grid View */
+.movie-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(175px,1fr));
+  gap:16px;
+  margin-top:10px;
+}
+.m-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  overflow:hidden;cursor:pointer;text-align:left;padding:0;
+  transition:transform .16s,border-color .16s;
+  display:flex;flex-direction:column;
+}
+.m-card:hover{transform:translateY(-4px);border-color:var(--gold)}
+.m-card.sel{outline:2px solid var(--gold);outline-offset:2px}
+.m-poster{
+  height:210px;width:100%;
+  background:var(--c) center/cover no-repeat;
+  position:relative;display:flex;align-items:flex-end;padding:10px;color:#fff;
+}
+.m-poster::before{
+  content:"DVD";position:absolute;top:0;left:0;right:0;height:14px;
+  background:#1a1419cc;color:#fffc;font-size:.55rem;letter-spacing:.18em;
+  display:flex;align-items:center;justify-content:center;font-weight:700;
+}
+.m-poster.has-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 50%,#000b 100%)}
+.m-poster span{position:relative;z-index:2;font-family:"Young Serif",Georgia,serif;font-size:1rem;line-height:1.15;text-shadow:0 1px 4px #000b}
+.m-info{padding:10px 12px}
+.m-info .mt{font-weight:600;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-info .ms{font-size:.78rem;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Randomizer */
+.rand-wrap{
+  max-width:520px;margin:14px auto;text-align:center;
+  background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;
+}
+.rand-result{margin-top:16px;padding:16px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.rand-result .big{font-family:"Young Serif",Georgia,serif;font-size:2rem;line-height:1.15}
+
+/* Empty State */
+.empty-state{
+  text-align:center;padding:42px 20px;
+  background:var(--panel);border:1px dashed var(--line);border-radius:18px;
+}
+.empty-state .big-ico{font-size:2.6rem;margin-bottom:8px}
+
+/* Toast */
+#toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:var(--bg);
+  padding:9px 18px;border-radius:99px;font-size:.88rem;font-weight:600;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:200;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Responsive */
+@media (max-width:880px){
+  .rack-layout{grid-template-columns:1fr}
+  #addForm{grid-template-columns:1fr 1fr}
+  #addForm button[type=submit]{grid-column:1/-1}
+}
+@media (max-width:540px){
+  h1{font-size:2rem}
+  .dvd-viewport{height:430px;max-width:300px}
+  .dvd-stack,.dvd-card{width:220px}
+  .dvd-card{height:166px}
+  .dvd-card.pos-top{top:-158px}
+  .edit-grid{grid-template-columns:1fr}
+  .filters-right input{width:100%}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="head">
+    <div class="brand-row">
+      <a class="back-link" href="index.html" id="backBooksLink" title="Kitap Kulübü sayfasına dön">← Kitaplık</a>
+      <div>
+        <h1>Film Kulübü</h1>
+        <small id="subStats">DVD Rafı · Yükleniyor…</small>
+      </div>
+    </div>
+    <div class="themes" aria-label="Tema ve ayarlar">
+      <button class="sw" data-t="pink" style="--sc:#e3a1b9" aria-label="Pembe tema" aria-pressed="true"></button>
+      <button class="sw" data-t="purple" style="--sc:#b99ae6" aria-label="Mor tema" aria-pressed="false"></button>
+      <button class="sw" data-t="yellow" style="--sc:#e6c46c" aria-label="Sarı tema" aria-pressed="false"></button>
+      <button class="sw" data-t="blue" style="--sc:#89b8de" aria-label="Mavi tema" aria-pressed="false"></button>
+      <button class="sw" data-t="green" style="--sc:#8eb596" aria-label="Yeşil tema" aria-pressed="false"></button>
+      <button class="pill-btn" id="modeBtn" type="button">🌙 Karanlık</button>
+      <button class="pill-btn" id="soundBtn" type="button" aria-pressed="true" title="Çevirme sesi">🔊 Ses</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Görünümler">
+    <button type="button" data-tab="rack" aria-current="true">💿 DVD Rafı</button>
+    <button type="button" data-tab="grid" aria-current="false">🗂️ Izgara</button>
+    <button type="button" data-tab="pick" aria-current="false">🎲 Rastgele Seç</button>
+  </nav>
+
+  <div id="connNotice" class="notice" role="status"></div>
+
+  <details class="add-card" id="addBox">
+    <summary><span>＋ Yeni film ekle</span><small>DVD rafına hemen düşer</small></summary>
+    <form id="addForm" autocomplete="off">
+      <input name="title" placeholder="Film adı *" required>
+      <input name="director" placeholder="Yönetmen">
+      <input name="year" type="number" min="1888" max="2100" placeholder="Yıl">
+      <input name="runtime" type="number" min="1" max="999" placeholder="Süre (dk)">
+      <input name="genre" placeholder="Tür (virgülle)">
+      <select name="lang" aria-label="Dil">
+        <option value="Türkçe">Türkçe</option>
+        <option value="İngilizce">İngilizce</option>
+        <option value="Diğer">Diğer</option>
+      </select>
+      <select name="addedBy" aria-label="Ekleyen"></select>
+      <button type="submit" class="primary">Ekle</button>
+    </form>
+    <div class="form-row-2">
+      <input id="addLinkInput" type="url" placeholder="İsteğe bağlı izleme / bilgi linki (https://...)">
+      <button type="button" id="sampleBtn" class="pill-btn" style="display:none">Örnek filmleri göster</button>
+    </div>
+  </details>
+
+  <div class="toolbar">
+    <div class="chips" id="statusChips" aria-label="Durum filtresi"></div>
+    <div class="filters-right">
+      <select id="genreFilter" aria-label="Tür filtresi"></select>
+      <select id="sortPick" aria-label="Sıralama">
+        <option value="default">Sıra: Eklenme</option>
+        <option value="title">Film adı (A-Z)</option>
+        <option value="director">Yönetmen (A-Z)</option>
+        <option value="year">Yıl (Yeni → Eski)</option>
+        <option value="runtime">Süre (Kısa → Uzun)</option>
+      </select>
+      <input id="searchInput" type="search" placeholder="Film veya yönetmen ara…">
+    </div>
+  </div>
+
+  <section id="viewRoot"></section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const MEMBERS = ["zenep", "zeynepby"];
+const PALETTE = ["#9a6a7d","#7d6e99","#9c8754","#5b7c96","#64846b","#8c5d63","#6d5c78","#5c7d7b"];
+const LS_THEME = "bc_theme", LS_MODE = "bc_tmode", LS_SOUND = "fc_sound", LS_SORT = "fc_sort";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAQz-Ua44zeG98VNMzIVpXxrfdE6mEsU-w",
+  authDomain: "kitap-kulubu-9917d.firebaseapp.com",
+  projectId: "kitap-kulubu-9917d",
+  storageBucket: "kitap-kulubu-9917d.firebasestorage.app",
+  messagingSenderId: "1063909135391",
+  appId: "1:1063909135391:web:bf0b2dad8bd4f95768b12a"
+};
+
+let db = null, colRef = null, offlineDemo = false;
+let movies = [];
+
+const st = {
+  tab: "rack",       // rack | grid | pick
+  status: "all",     // all | todo | watched
+  genre: "all",
+  sort: lsGet(LS_SORT) || "default",
+  q: "",
+  activeIdx: 0,
+  selId: null,
+  editing: false,
+  sound: lsGet(LS_SOUND) !== "0",
+  picking: false,
+  pickedId: null
+};
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+function lsGet(k){ try { return localStorage.getItem(k); } catch { return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch {} }
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+function safeUrl(u){
+  try {
+    const p = new URL(String(u || "").trim());
+    return (p.protocol === "https:" || p.protocol === "http:") ? p.href : "";
+  } catch { return ""; }
+}
+function hashColor(str){
+  let h = 0;
+  for (const ch of String(str || "film")) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  return PALETTE[Math.abs(h) % PALETTE.length];
+}
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(() => t.classList.remove("show"), 2100);
+}
+
+/* Theme & Mode (shared keys with Kitap Kulübü) */
+function applyTheme(t){
+  const theme = ["pink","purple","yellow","blue","green"].includes(t) ? t : "pink";
+  if (theme === "pink") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = theme;
+  $$(".sw").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === theme)));
+  lsSet(LS_THEME, theme);
+}
+function applyMode(m){
+  const dark = m === "dark";
+  if (dark) document.documentElement.dataset.mode = "dark";
+  else delete document.documentElement.dataset.mode;
+  $("#modeBtn").textContent = dark ? "☀️ Normal" : "🌙 Karanlık";
+  lsSet(LS_MODE, dark ? "dark" : "light");
+}
+function applySound(on){
+  st.sound = !!on;
+  const b = $("#soundBtn");
+  b.setAttribute("aria-pressed", String(st.sound));
+  b.textContent = st.sound ? "🔊 Ses" : "🔇 Sessiz";
+  lsSet(LS_SOUND, st.sound ? "1" : "0");
+}
+
+/* Subtle mechanical DVD flip sound via Web Audio API */
+let audioCtx = null;
+function playFlipSound(pitch = 1){
+  if (!st.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(190 * pitch, now);
+    osc.frequency.exponentialRampToValueAtTime(75 * pitch, now + 0.045);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.06);
+  } catch {}
+}
+
+/* Firestore init */
+function showNotice(msg){
+  const n = $("#connNotice");
+  if (!msg) { n.classList.remove("show"); n.textContent = ""; return; }
+  n.textContent = msg;
+  n.classList.add("show");
+}
+
+try {
+  const app = initializeApp(firebaseConfig);
+  db = getFirestore(app);
+  colRef = collection(db, "movies");
+  onSnapshot(colRef, snap => {
+    movies = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    offlineDemo = false;
+    showNotice("");
+    $("#sampleBtn").style.display = movies.length === 0 ? "inline-flex" : "none";
+    render();
+  }, err => {
+    offlineDemo = true;
+    showNotice("Canlı veritabanına şu an ulaşılamadı. Geçici olarak örnek modda görüntüleyebilir veya film ekleyebilirsin.");
+    $("#sampleBtn").style.display = "inline-flex";
+    render();
+  });
+} catch (e) {
+  offlineDemo = true;
+  showNotice("Veritabanı bağlantısı başlatılamadı; geçici bellek modunda çalışıyor.");
+  $("#sampleBtn").style.display = "inline-flex";
+}
+
+/* Sample DVD loader (only on user click, never auto-writes to Firestore) */
+const SAMPLE_MOVIES = [
+  { title: "Matilda", director: "Danny DeVito", year: 1996, runtime: 98, genres: ["Aile", "Fantastik"], lang: "İngilizce", status: "watched", addedBy: "zenep", ratings: { zenep: 5, zeynepby: 5 }, notes: "Çocukluk klasiği." },
+  { title: "Space Jam", director: "Joe Pytka", year: 1996, runtime: 88, genres: ["Animasyon", "Komedi"], lang: "İngilizce", status: "watched", addedBy: "zeynepby", ratings: { zenep: 4 }, notes: "" },
+  { title: "17 Again", director: "Burr Steers", year: 2009, runtime: 102, genres: ["Komedi", "Romantik"], lang: "İngilizce", status: "todo", addedBy: "zenep", ratings: {}, notes: "Akşam izlenecek." },
+  { title: "Past Lives", director: "Celine Song", year: 2023, runtime: 106, genres: ["Dram", "Romantik"], lang: "İngilizce", status: "todo", addedBy: "zeynepby", ratings: {}, notes: "" },
+  { title: "Ahlat Ağacı", director: "Nuri Bilge Ceylan", year: 2018, runtime: 188, genres: ["Dram"], lang: "Türkçe", status: "watched", addedBy: "zenep", ratings: { zenep: 5 }, notes: "" },
+  { title: "Spirited Away", director: "Hayao Miyazaki", year: 2001, runtime: 125, genres: ["Animasyon", "Fantastik"], lang: "Diğer", status: "watched", addedBy: "zeynepby", ratings: { zenep: 5, zeynepby: 5 }, notes: "" }
+];
+
+async function apiAdd(data){
+  const payload = {
+    title: String(data.title || "").trim(),
+    director: String(data.director || "").trim(),
+    year: data.year ? Number(data.year) : null,
+    runtime: data.runtime ? Number(data.runtime) : null,
+    genres: Array.isArray(data.genres) ? data.genres : String(data.genre || "").split(",").map(x => x.trim()).filter(Boolean),
+    lang: data.lang || "Türkçe",
+    addedBy: data.addedBy || MEMBERS[0],
+    status: data.status || "todo",
+    ratings: data.ratings || {},
+    notes: String(data.notes || ""),
+    watchedAt: data.watchedAt || "",
+    watchUrl: safeUrl(data.watchUrl || ""),
+    img: data.img || {},
+    createdAtMs: Date.now()
+  };
+  if (offlineDemo || !colRef) {
+    const id = "local_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+    movies.push({ id, ...payload });
+    render();
+    return id;
+  }
+  try {
+    const ref = await addDoc(colRef, { ...payload, createdAt: serverTimestamp() });
+    return ref.id;
+  } catch {
+    offlineDemo = true;
+    const id = "local_" + Date.now();
+    movies.push({ id, ...payload });
+    showNotice("Veritabanına yazılamadı; film geçici olarak bu oturuma eklendi.");
+    render();
+    return id;
+  }
+}
+
+async function apiUpdate(id, patch){
+  const idx = movies.findIndex(m => m.id === id);
+  if (idx >= 0) movies[idx] = { ...movies[idx], ...patch };
+  render();
+  if (offlineDemo || !db || String(id).startsWith("local_")) return;
+  try {
+    await updateDoc(doc(db, "movies", id), patch);
+  } catch {
+    toast("Güncelleme veritabanına kaydedilemedi");
+  }
+}
+
+async function apiDelete(id){
+  movies = movies.filter(m => m.id !== id);
+  st.editing = false;
+  if (st.selId === id) st.selId = null;
+  render();
+  if (offlineDemo || !db || String(id).startsWith("local_")) return;
+  try {
+    await deleteDoc(doc(db, "movies", id));
+  } catch {
+    toast("Silme veritabanına kaydedilemedi");
+  }
+}
+
+/* Image compression safeguard (Firestore 1MB doc limit) */
+async function compressImageBlob(blob, maxDim = 560, quality = 0.82){
+  const img = await new Promise((res, rej) => {
+    const im = new Image();
+    const u = URL.createObjectURL(blob);
+    im.onload = () => { URL.revokeObjectURL(u); res(im); };
+    im.onerror = e => { URL.revokeObjectURL(u); rej(e); };
+    im.src = u;
+  });
+  let { width: w, height: h } = img;
+  const scale = Math.min(1, maxDim / Math.max(w, h));
+  w = Math.max(1, Math.round(w * scale));
+  h = Math.max(1, Math.round(h * scale));
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  c.getContext("2d").drawImage(img, 0, 0, w, h);
+  return c.toDataURL("image/jpeg", quality);
+}
+
+async function setCoverFromFile(movie, slot, file){
+  if (!file) return;
+  try {
+    let dataUrl = await compressImageBlob(file, slot === "spine" ? 640 : 520, 0.82);
+    const nextImg = { ...(movie.img || {}), [slot]: dataUrl };
+    if (JSON.stringify(nextImg).length > 850000) {
+      dataUrl = await compressImageBlob(file, 400, 0.72);
+      nextImg[slot] = dataUrl;
+    }
+    await apiUpdate(movie.id, { img: nextImg });
+    toast("Kapak kaydedildi");
+  } catch {
+    toast("Görsel işlenemedi");
+  }
+}
+
+async function setCoverFromUrl(movie, slot, rawUrl){
+  const u = safeUrl(rawUrl);
+  if (!u) { toast("Geçerli bir https:// URL gir"); return; }
+  try {
+    const proxy = "https://wsrv.nl/?url=" + encodeURIComponent(u.replace(/^https?:\/\//, "")) + "&w=540&output=jpg&q=82";
+    const r = await fetch(proxy);
+    if (!r.ok) throw new Error("fetch");
+    const blob = await r.blob();
+    let dataUrl = await compressImageBlob(blob, slot === "spine" ? 640 : 520, 0.82);
+    const nextImg = { ...(movie.img || {}), [slot]: dataUrl };
+    if (JSON.stringify(nextImg).length > 850000) {
+      dataUrl = await compressImageBlob(blob, 400, 0.72);
+      nextImg[slot] = dataUrl;
+    }
+    await apiUpdate(movie.id, { img: nextImg });
+    toast("Kapak URL'den eklendi");
+  } catch {
+    toast("Görsel indirilemedi, dosya yüklemeyi dene");
+  }
+}
+
+/* Filtering & Sorting */
+function getFiltered(){
+  const q = st.q.trim().toLocaleLowerCase("tr-TR");
+  let list = movies.filter(m => {
+    if (st.status !== "all" && m.status !== st.status) return false;
+    if (st.genre !== "all" && !(m.genres || []).includes(st.genre)) return false;
+    if (q) {
+      const hay = `${m.title || ""} ${m.director || ""} ${(m.genres || []).join(" ")}`.toLocaleLowerCase("tr-TR");
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  list = [...list];
+  if (st.sort === "title") list.sort((a, b) => (a.title || "").localeCompare(b.title || "", "tr-TR"));
+  else if (st.sort === "director") list.sort((a, b) => (a.director || "").localeCompare(b.director || "", "tr-TR"));
+  else if (st.sort === "year") list.sort((a, b) => (b.year || 0) - (a.year || 0));
+  else if (st.sort === "runtime") list.sort((a, b) => (a.runtime || 9999) - (b.runtime || 9999));
+  else list.sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+  return list;
+}
+
+function getAllGenres(){
+  const set = new Set();
+  movies.forEach(m => (m.genres || []).forEach(g => g && set.add(g)));
+  return [...set].sort((a, b) => a.localeCompare(b, "tr-TR"));
+}
+
+function avgRating(m){
+  const vals = Object.values(m.ratings || {}).map(Number).filter(v => v >= 1 && v <= 5);
+  if (!vals.length) return null;
+  return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+}
+
+/* Navigation inside Rack */
+function stepRack(delta){
+  const list = getFiltered();
+  if (!list.length) return;
+  const next = Math.max(0, Math.min(list.length - 1, st.activeIdx + delta));
+  if (next !== st.activeIdx) {
+    st.activeIdx = next;
+    st.selId = list[next].id;
+    st.editing = false;
+    playFlipSound(delta > 0 ? 1.06 : 0.92);
+    render();
+  }
+}
+
+/* Renderers */
+function renderHeader(){
+  const total = movies.length;
+  const watched = movies.filter(m => m.status === "watched").length;
+  const todo = total - watched;
+  $("#subStats").textContent = `DVD Rafı · ${total} film (${todo} izlenecek, ${watched} izlendi)`;
+}
+
+function renderFilters(){
+  const total = movies.length;
+  const todo = movies.filter(m => m.status !== "watched").length;
+  const watched = movies.filter(m => m.status === "watched").length;
+  $("#statusChips").innerHTML = [
+    ["all", `Tümü (${total})`],
+    ["todo", `İzlenecek (${todo})`],
+    ["watched", `İzlendi (${watched})`]
+  ].map(([k, label]) =>
+    `<button type="button" class="chip" data-st="${k}" aria-pressed="${st.status === k}">${label}</button>`
+  ).join("");
+
+  const genres = getAllGenres();
+  if (st.genre !== "all" && !genres.includes(st.genre)) st.genre = "all";
+  $("#genreFilter").innerHTML = `<option value="all">Tüm türler</option>` +
+    genres.map(g => `<option value="${esc(g)}" ${st.genre === g ? "selected" : ""}>${esc(g)}</option>`).join("");
+
+  $("#sortPick").value = st.sort;
+  $$("nav.tabs button").forEach(b => b.setAttribute("aria-current", String(b.dataset.tab === st.tab)));
+}
+
+function detailCardHtml(m){
+  if (!m) return "";
+  const avg = avgRating(m);
+  const wUrl = safeUrl(m.watchUrl);
+  const isWatched = m.status === "watched";
+  const genres = (m.genres || []).map(g => `<span class="tag">${esc(g)}</span>`).join("");
+
+  if (st.editing) {
+    return `
+      <div class="detail-card">
+        <div class="detail-head">
+          <h3>Filmi düzenle</h3>
+          <button type="button" class="pill-btn" data-act="cancel-edit">Vazgeç</button>
+        </div>
+        <form id="editForm" class="edit-grid">
+          <label class="full">Film adı<input name="title" value="${esc(m.title)}" required></label>
+          <label>Yönetmen<input name="director" value="${esc(m.director || "")}"></label>
+          <label>Yıl<input name="year" type="number" min="1888" max="2100" value="${esc(m.year || "")}"></label>
+          <label>Süre (dk)<input name="runtime" type="number" min="1" max="999" value="${esc(m.runtime || "")}"></label>
+          <label>Dil
+            <select name="lang">
+              ${["Türkçe","İngilizce","Diğer"].map(l => `<option ${m.lang === l ? "selected" : ""}>${l}</option>`).join("")}
+            </select>
+          </label>
+          <label class="full">Türler (virgülle)<input name="genre" value="${esc((m.genres || []).join(", "))}"></label>
+          <label>İzlenme tarihi<input name="watchedAt" type="date" value="${esc(m.watchedAt || "")}"></label>
+          <label>Ekleyen
+            <select name="addedBy">
+              ${MEMBERS.map(u => `<option ${m.addedBy === u ? "selected" : ""}>${esc(u)}</option>`).join("")}
+            </select>
+          </label>
+          <label class="full">İzleme / bilgi linki (https://)<input name="watchUrl" type="url" value="${esc(m.watchUrl || "")}"></label>
+          <label class="full">Notlar<textarea name="notes" rows="2">${esc(m.notes || "")}</textarea></label>
+          <div class="full acts">
+            <button type="submit" class="primary">Kaydet</button>
+            <button type="button" data-act="cancel-edit">İptal</button>
+          </div>
+        </form>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="detail-card">
+      <div class="detail-head">
+        <div>
+          <h2 class="detail-title">${esc(m.title)}</h2>
+          <div class="muted">${esc(m.director || "Yönetmen belirtilmedi")}${m.year ? ` · ${m.year}` : ""}${m.runtime ? ` · ${m.runtime} dk` : ""}</div>
+        </div>
+        <span class="tag accent">${isWatched ? "✓ İzlendi" : "💿 İzlenecek"}</span>
+      </div>
+
+      <div class="badges">
+        ${genres}
+        <span class="tag">${esc(m.lang || "Türkçe")}</span>
+        ${m.addedBy ? `<span class="tag">Ekleyen: ${esc(m.addedBy)}</span>` : ""}
+        ${m.watchedAt ? `<span class="tag">İzlendi: ${esc(m.watchedAt)}</span>` : ""}
+        ${avg ? `<span class="tag accent">★ ${avg}/5</span>` : ""}
+      </div>
+
+      ${m.notes ? `<div class="detail-notes">${esc(m.notes)}</div>` : ""}
+
+      <div class="ratings-row">
+        ${MEMBERS.map(u => {
+          const cur = (m.ratings || {})[u] || "";
+          return `<label class="rate-box">${esc(u)}
+            <select data-rate-user="${esc(u)}">
+              <option value="">Puan yok</option>
+              ${[1,2,3,4,5].map(n => `<option value="${n}" ${String(cur) === String(n) ? "selected" : ""}>${"★".repeat(n)} (${n})</option>`).join("")}
+            </select>
+          </label>`;
+        }).join("")}
+      </div>
+
+      <div class="acts">
+        <button type="button" class="primary" data-act="toggle-watched">
+          ${isWatched ? "İzleneceklere al" : "İzlendi olarak işaretle"}
+        </button>
+        <button type="button" data-act="edit">Düzenle</button>
+        ${wUrl ? `<a class="link-btn" href="${esc(wUrl)}" target="_blank" rel="noopener noreferrer">↗ Linki aç</a>` : ""}
+        <button type="button" data-act="delete" style="margin-left:auto">Sil</button>
+      </div>
+
+      <div class="slots">
+        <h3>DVD kapak görselleri</h3>
+        <small>Çevirmeli rafta ön kapak altta, arka kapak üst yığında görünür.</small>
+        ${[["front","Ön kapak"],["back","Arka kapak"]].map(([slot, label]) => `
+          <div class="slot">
+            <strong>${label}</strong>
+            <input type="file" accept="image/*" data-file-slot="${slot}">
+            <input type="url" placeholder="https:// görsel URL" data-url-slot="${slot}">
+            <button type="button" class="pill-btn" data-url-btn="${slot}">Ekle</button>
+            ${m.img?.[slot] ? `<button type="button" class="pill-btn" data-clear-slot="${slot}">Kaldır</button>` : ""}
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function renderRack(list){
+  if (!list.length) {
+    return `
+      <div class="empty-state">
+        <div class="big-ico">💿</div>
+        <h3>Bu raf şimdilik boş</h3>
+        <p class="muted">Yukarıdan yeni bir film ekleyebilir veya filtreleri sıfırlayabilirsin.</p>
+      </div>
+    `;
+  }
+  if (st.activeIdx >= list.length) st.activeIdx = list.length - 1;
+  if (st.activeIdx < 0) st.activeIdx = 0;
+  const active = list[st.activeIdx];
+  st.selId = active.id;
+
+  const cardsHtml = list.map((m, i) => {
+    const diff = i - st.activeIdx;
+    const abs = Math.abs(diff);
+    let cls = "pos-hidden";
+    let dist = abs;
+    if (diff === 0) cls = "pos-active";
+    else if (diff < 0 && abs <= 4) cls = "pos-top";
+    else if (diff > 0 && abs <= 4) cls = "pos-bottom";
+
+    const isTop = diff < 0;
+    const coverSrc = isTop ? (m.img?.back || m.img?.front || "") : (m.img?.front || m.img?.back || "");
+    const c = hashColor(m.title);
+    const styleBg = coverSrc
+      ? `--c:${c};background-image:url('${coverSrc}')`
+      : `--c:${c}`;
+
+    return `
+      <div class="dvd-card ${cls}" style="--dist:${dist}" data-idx="${i}" role="button" tabindex="${diff === 0 ? 0 : -1}" aria-label="${esc(m.title)}">
+        <div class="dvd-face ${coverSrc ? "has-img" : ""}" style="${styleBg}">
+          <div class="dvd-case-top">${isTop ? "DVD · ARKA" : "DVD VIDEO"}</div>
+          ${isTop && m.img?.back ? `<span class="dvd-back-badge">ARKA</span>` : ""}
+          <div class="dvd-meta-overlay">
+            <div class="t">${esc(m.title)}</div>
+            <div class="s">${esc(m.director || "")}${m.year ? ` (${m.year})` : ""}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  return `
+    <div class="rack-layout">
+      <div class="rack-stage">
+        <div class="rack-lamp" aria-hidden="true"></div>
+        <div class="rack-counter">${st.activeIdx + 1} / ${list.length} · ${active.status === "watched" ? "İzlendi" : "İzlenecek"}</div>
+        <div class="dvd-viewport" id="dvdViewport" aria-label="3D DVD çevirme rafı">
+          <div class="rack-rail left" aria-hidden="true"></div>
+          <div class="rack-rail right" aria-hidden="true"></div>
+          <div class="rack-pivot-axis" aria-hidden="true"></div>
+          <div class="dvd-stack">${cardsHtml}</div>
+          <div class="rack-base" aria-hidden="true"></div>
+        </div>
+        <div class="rack-controls">
+          <button type="button" class="rack-btn" id="prevBtn" ${st.activeIdx <= 0 ? "disabled" : ""}>▲ Önceki</button>
+          <button type="button" class="rack-btn" id="nextBtn" ${st.activeIdx >= list.length - 1 ? "disabled" : ""}>▼ Sonraki</button>
+        </div>
+        <div class="rack-hint">Yukarı / aşağı kaydır, sürükle veya ok tuşlarıyla çevir</div>
+      </div>
+      <div>${detailCardHtml(active)}</div>
+    </div>
+  `;
+}
+
+function renderGrid(list){
+  if (!list.length) {
+    return `<div class="empty-state"><div class="big-ico">🗂️</div><h3>Gösterilecek film yok</h3></div>`;
+  }
+  const active = list.find(m => m.id === st.selId) || list[0];
+  if (active) st.selId = active.id;
+
+  const grid = list.map((m, i) => {
+    const img = m.img?.front || m.img?.back || "";
+    const c = hashColor(m.title);
+    const bg = img ? `--c:${c};background-image:url('${img}')` : `--c:${c}`;
+    const avg = avgRating(m);
+    return `
+      <button type="button" class="m-card ${m.id === st.selId ? "sel" : ""}" data-grid-idx="${i}">
+        <div class="m-poster ${img ? "has-img" : ""}" style="${bg}">
+          <span>${esc(m.title)}</span>
+        </div>
+        <div class="m-info">
+          <div class="mt">${esc(m.title)}</div>
+          <div class="ms">${esc(m.director || "—")}${m.year ? ` · ${m.year}` : ""}${avg ? ` · ★${avg}` : ""}</div>
+        </div>
+      </button>
+    `;
+  }).join("");
+
+  return `
+    <div class="movie-grid">${grid}</div>
+    <div style="margin-top:20px">${detailCardHtml(active)}</div>
+  `;
+}
+
+function renderPick(){
+  const pool = movies.filter(m => m.status !== "watched");
+  const cur = movies.find(m => m.id === st.pickedId) || pool[0] || movies[0];
+  return `
+    <div class="rand-wrap">
+      <div class="serif" style="font-size:1.65rem">Bu akşam ne izlesek?</div>
+      <p class="muted" style="margin:6px 0 16px">İzlenecekler havuzunda <strong>${pool.length}</strong> film var.</p>
+      <button type="button" class="primary" id="spinBtn" ${!pool.length || st.picking ? "disabled" : ""}>
+        ${st.picking ? "Çevriliyor…" : "🎲 Raftan rastgele seç"}
+      </button>
+      ${cur ? `
+        <div class="rand-result">
+          <div class="muted" style="font-size:.82rem">${pool.length ? "Önerilen DVD" : "Örnek kayıt"}</div>
+          <div class="big">${esc(cur.title)}</div>
+          <div class="muted" style="margin-top:4px">${esc(cur.director || "Yönetmen yok")}${cur.year ? ` · ${cur.year}` : ""}${cur.runtime ? ` · ${cur.runtime} dk` : ""}</div>
+          <div style="margin-top:12px">
+            <button type="button" class="pill-btn" data-open-rack="${esc(cur.id)}">DVD Rafında aç</button>
+          </div>
+        </div>
+      ` : ""}
+    </div>
+  `;
+}
+
+function render(){
+  renderHeader();
+  renderFilters();
+  const list = getFiltered();
+  const root = $("#viewRoot");
+  if (st.tab === "rack") root.innerHTML = renderRack(list);
+  else if (st.tab === "grid") root.innerHTML = renderGrid(list);
+  else root.innerHTML = renderPick();
+
+  bindViewEvents(list);
+}
+
+/* Dynamic View Events */
+function bindViewEvents(list){
+  const prev = $("#prevBtn"), next = $("#nextBtn");
+  if (prev) prev.onclick = () => stepRack(-1);
+  if (next) next.onclick = () => stepRack(1);
+
+  const vp = $("#dvdViewport");
+  if (vp) {
+    let wheelLock = false;
+    vp.addEventListener("wheel", e => {
+      if (Math.abs(e.deltaY) < 12) return;
+      e.preventDefault();
+      if (wheelLock) return;
+      wheelLock = true;
+      stepRack(e.deltaY > 0 ? 1 : -1);
+      setTimeout(() => wheelLock = false, 220);
+    }, { passive: false });
+
+    let startY = null;
+    vp.addEventListener("pointerdown", e => { startY = e.clientY; });
+    vp.addEventListener("pointerup", e => {
+      if (startY === null) return;
+      const dy = e.clientY - startY;
+      startY = null;
+      if (Math.abs(dy) > 36) stepRack(dy < 0 ? 1 : -1);
+    });
+    vp.addEventListener("pointercancel", () => { startY = null; });
+  }
+
+  $$(".dvd-card").forEach(el => {
+    el.addEventListener("click", () => {
+      const i = Number(el.dataset.idx);
+      if (i !== st.activeIdx) {
+        st.activeIdx = i;
+        st.selId = list[i].id;
+        st.editing = false;
+        playFlipSound(1);
+        render();
+      }
+    });
+  });
+
+  $$(".m-card").forEach(el => {
+    el.addEventListener("click", () => {
+      const i = Number(el.dataset.gridIdx);
+      st.activeIdx = i;
+      st.selId = list[i].id;
+      st.editing = false;
+      render();
+    });
+  });
+
+  const spin = $("#spinBtn");
+  if (spin) {
+    spin.addEventListener("click", () => {
+      const pool = movies.filter(m => m.status !== "watched");
+      if (!pool.length || st.picking) return;
+      st.picking = true;
+      let steps = 14 + Math.floor(Math.random() * 6);
+      let delay = 55;
+      const tick = () => {
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        st.pickedId = pick.id;
+        playFlipSound(0.9 + Math.random() * 0.35);
+        render();
+        steps--;
+        if (steps > 0) {
+          delay = Math.min(260, delay * 1.12);
+          setTimeout(tick, delay);
+        } else {
+          st.picking = false;
+          render();
+          toast("Seçim hazır!");
+        }
+      };
+      tick();
+    });
+  }
+
+  const openRack = $("[data-open-rack]");
+  if (openRack) {
+    openRack.addEventListener("click", () => {
+      const id = openRack.dataset.openRack;
+      st.status = "all"; st.genre = "all"; st.q = ""; $("#searchInput").value = "";
+      st.tab = "rack";
+      const all = getFiltered();
+      const idx = all.findIndex(m => m.id === id);
+      st.activeIdx = idx >= 0 ? idx : 0;
+      st.selId = id;
+      render();
+    });
+  }
+
+  /* Detail actions */
+  const curMovie = movies.find(m => m.id === st.selId);
+  if (!curMovie) return;
+
+  const act = (name, fn) => { const b = $(`[data-act="${name}"]`); if (b) b.addEventListener("click", fn); };
+  act("toggle-watched", () => {
+    const nextStatus = curMovie.status === "watched" ? "todo" : "watched";
+    const watchedAt = nextStatus === "watched" ? (curMovie.watchedAt || new Date().toISOString().slice(0, 10)) : "";
+    apiUpdate(curMovie.id, { status: nextStatus, watchedAt });
+    toast(nextStatus === "watched" ? "İzlendi olarak işaretlendi" : "İzleneceklere alındı");
+  });
+  act("edit", () => { st.editing = true; render(); });
+  act("cancel-edit", () => { st.editing = false; render(); });
+  act("delete", () => {
+    const b = $('[data-act="delete"]');
+    if (b.dataset.confirm !== "1") {
+      b.dataset.confirm = "1";
+      b.textContent = "Emin misin? Sil";
+      setTimeout(() => { if (b && b.isConnected) { b.dataset.confirm = ""; b.textContent = "Sil"; } }, 3200);
+      return;
+    }
+    apiDelete(curMovie.id);
+    toast("Film silindi");
+  });
+
+  $$("[data-rate-user]").forEach(sel => {
+    sel.addEventListener("change", () => {
+      const ratings = { ...(curMovie.ratings || {}) };
+      if (sel.value) ratings[sel.dataset.rateUser] = Number(sel.value);
+      else delete ratings[sel.dataset.rateUser];
+      apiUpdate(curMovie.id, { ratings });
+    });
+  });
+
+  $$("[data-file-slot]").forEach(inp => {
+    inp.addEventListener("change", () => setCoverFromFile(curMovie, inp.dataset.fileSlot, inp.files?.[0]));
+  });
+  $$("[data-url-btn]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const slot = btn.dataset.urlBtn;
+      const inp = $(`[data-url-slot="${slot}"]`);
+      if (inp) setCoverFromUrl(curMovie, slot, inp.value);
+    });
+  });
+  $$("[data-clear-slot]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const nextImg = { ...(curMovie.img || {}) };
+      delete nextImg[btn.dataset.clearSlot];
+      apiUpdate(curMovie.id, { img: nextImg });
+    });
+  });
+
+  const editForm = $("#editForm");
+  if (editForm) {
+    editForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const fd = new FormData(editForm);
+      const patch = {
+        title: String(fd.get("title") || "").trim(),
+        director: String(fd.get("director") || "").trim(),
+        year: fd.get("year") ? Number(fd.get("year")) : null,
+        runtime: fd.get("runtime") ? Number(fd.get("runtime")) : null,
+        lang: String(fd.get("lang") || "Türkçe"),
+        genres: String(fd.get("genre") || "").split(",").map(x => x.trim()).filter(Boolean),
+        watchedAt: String(fd.get("watchedAt") || ""),
+        addedBy: String(fd.get("addedBy") || MEMBERS[0]),
+        watchUrl: safeUrl(fd.get("watchUrl") || ""),
+        notes: String(fd.get("notes") || "")
+      };
+      st.editing = false;
+      apiUpdate(curMovie.id, patch);
+      toast("Film güncellendi");
+    });
+  }
+}
+
+/* Global Static Listeners */
+$("#addForm").addedBy.innerHTML = MEMBERS.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join("");
+
+$("#addForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const title = String(fd.get("title") || "").trim();
+  if (!title) return;
+  const watchUrl = $("#addLinkInput").value.trim();
+  const id = await apiAdd({
+    title,
+    director: fd.get("director"),
+    year: fd.get("year"),
+    runtime: fd.get("runtime"),
+    genre: fd.get("genre"),
+    lang: fd.get("lang"),
+    addedBy: fd.get("addedBy"),
+    watchUrl
+  });
+  e.target.reset();
+  $("#addLinkInput").value = "";
+  st.selId = id;
+  st.tab = "rack";
+  const idx = getFiltered().findIndex(m => m.id === id);
+  if (idx >= 0) st.activeIdx = idx;
+  toast(`"${title}" rafa eklendi`);
+  render();
+});
+
+$("#sampleBtn").addEventListener("click", () => {
+  if (movies.length > 0) return;
+  SAMPLE_MOVIES.forEach((m, i) => {
+    movies.push({ id: "local_sample_" + i, ...m, img: {}, createdAtMs: Date.now() + i });
+  });
+  offlineDemo = true;
+  $("#sampleBtn").style.display = "none";
+  toast("Örnek filmler geçici olarak yüklendi");
+  render();
+});
+
+$$(".sw").forEach(b => b.addEventListener("click", () => applyTheme(b.dataset.t)));
+$("#modeBtn").addEventListener("click", () => applyMode(document.documentElement.dataset.mode === "dark" ? "light" : "dark"));
+$("#soundBtn").addEventListener("click", () => applySound(!st.sound));
+
+$$("nav.tabs button").forEach(b => b.addEventListener("click", () => {
+  st.tab = b.dataset.tab;
+  st.editing = false;
+  render();
+}));
+
+$("#statusChips").addEventListener("click", e => {
+  const b = e.target.closest("[data-st]");
+  if (!b) return;
+  st.status = b.dataset.st;
+  st.activeIdx = 0;
+  render();
+});
+
+$("#genreFilter").addEventListener("change", e => {
+  st.genre = e.target.value;
+  st.activeIdx = 0;
+  render();
+});
+
+$("#sortPick").addEventListener("change", e => {
+  st.sort = e.target.value;
+  lsSet(LS_SORT, st.sort);
+  st.activeIdx = 0;
+  render();
+});
+
+$("#searchInput").addEventListener("input", e => {
+  st.q = e.target.value;
+  st.activeIdx = 0;
+  render();
+});
+
+window.addEventListener("keydown", e => {
+  if (st.tab !== "rack") return;
+  const tag = document.activeElement?.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); stepRack(1); }
+  else if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); stepRack(-1); }
+});
+
+/* Initial boot */
+applyTheme(lsGet(LS_THEME) || "pink");
+applyMode(lsGet(LS_MODE) || "light");
+applySound(st.sound);
+render();
+</script>
+</body>
+</html>
